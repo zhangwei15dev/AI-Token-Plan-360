@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阿里、字节、腾讯、Azure、AWS 大模型 API Token 计费对比（2026-12-22）</title>
+<style>
+  :root{
+    --ali:#ff6a00;
+    --ali-soft:#fff3e8;
+    --vol:#1967ff;
+    --vol-soft:#eaf1ff;
+    --tx:#00a3a3;
+    --tx-soft:#e6f7f7;
+    --ink:#0b1220;
+    --ink-2:#1e2c42;
+    --muted:#5b6b82;
+    --line:#e3e9f2;
+    --bg:#f4f7fb;
+    --card:#ffffff;
+    --green:#047857;
+    --green-soft:#ecfdf5;
+    --amber:#b45309;
+    --amber-soft:#fffbeb;
+    --radius:14px;
+    --shadow:0 10px 30px rgba(15,32,58,.06);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:15px;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:#155eef;text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{width:min(1180px,calc(100% - 48px));margin:0 auto}
+  .hero{
+    background:
+      radial-gradient(900px 420px at 85% -10%,rgba(41,121,255,.38),transparent 60%),
+      radial-gradient(700px 380px at 10% 0%,rgba(255,106,0,.18),transparent 55%),
+      linear-gradient(135deg,#08111f 0%,#0f213c 55%,#14365a 100%);
+    color:#fff;
+    padding:58px 0 42px;
+    border-bottom:1px solid rgba(255,255,255,.08);
+  }
+  .kicker{
+    font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+    color:#8fc0ff;font-weight:700;margin-bottom:14px;
+  }
+  .hero h1{
+    margin:0 0 18px;font-size:clamp(30px,4.2vw,50px);
+    line-height:1.12;letter-spacing:-.025em;font-weight:800;
+  }
+  .hero h1 span{
+    background:linear-gradient(90deg,#ffd2a8,#9fd0ff 60%,#b8fff2);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .lede{
+    max-width:850px;margin:0 0 24px;color:#c9d7e8;
+    font-size:16px;line-height:1.85;
+  }
+  .meta{display:flex;flex-wrap:wrap;gap:10px}
+  .meta span{
+    font-size:12px;color:#dbe7f6;border:1px solid rgba(255,255,255,.22);
+    background:rgba(255,255,255,.06);padding:5px 11px;border-radius:999px;
+  }
+  .toc{
+    position:sticky;top:0;z-index:50;
+    background:rgba(255,255,255,.94);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .toc .wrap{display:flex;gap:18px;overflow-x:auto;padding:12px 0;scrollbar-width:none}
+  .toc .wrap::-webkit-scrollbar{display:none}
+  .toc a{
+    font-size:13px;color:var(--muted);white-space:nowrap;font-weight:600;
+    padding:4px 2px;border-bottom:2px solid transparent;
+  }
+  .toc a:hover{color:var(--ink);border-bottom-color:var(--ink);text-decoration:none}
+  main{padding:42px 0 80px}
+  section{margin-bottom:58px;scroll-margin-top:64px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin:0 0 8px}
+  .sec-num{
+    font-size:12px;font-weight:800;letter-spacing:.08em;color:#155eef;
+    background:#eaf1ff;border:1px solid #cfe0ff;padding:3px 8px;border-radius:6px;
+    flex:none;
+  }
+  h2{font-size:25px;line-height:1.35;letter-spacing:-.02em;margin:0;font-weight:800}
+  .sec-desc{color:var(--muted);margin:8px 0 22px;max-width:920px;font-size:14px}
+  h3{font-size:17px;margin:26px 0 10px;letter-spacing:-.01em}
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0 26px}
+  .kpi{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:16px 16px 14px;box-shadow:var(--shadow);
+  }
+  .kpi .label{font-size:12px;color:var(--muted);font-weight:600}
+  .kpi .value{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:5px 0 4px;line-height:1.25}
+  .kpi .value small{font-size:12px;font-weight:600;color:var(--muted)}
+  .kpi .note{font-size:11.5px;color:var(--muted);line-height:1.6}
+  .kpi.ali{border-top:3px solid var(--ali)}
+  .kpi.vol{border-top:3px solid var(--vol)}
+  .kpi.tx{border-top:3px solid var(--tx)}
+  .kpi.dark{border-top:3px solid #0b1220}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px;box-shadow:var(--shadow);
+  }
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  thead th{
+    background:#f8fafc;text-align:left;padding:10px 11px;
+    border-bottom:2px solid #dbe4f0;white-space:nowrap;
+    font-size:12px;letter-spacing:.01em;color:#33445c;
+  }
+  tbody td{padding:10px 11px;border-bottom:1px solid #eef2f8;vertical-align:middle}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#f9fbff}
+  .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .model{font-weight:700;white-space:nowrap}
+  .model .sub{display:block;font-weight:400;color:var(--muted);font-size:11.5px;margin-top:1px;white-space:normal}
+  .best{background:var(--green-soft)!important;color:var(--green);font-weight:800}
+  .promo{color:var(--amber);font-weight:700}
+  .promo-note{display:block;font-size:11px;font-weight:500;color:#92400e;margin-top:1px}
+  .tag{
+    display:inline-block;font-size:11px;padding:2px 7px;border-radius:999px;
+    border:1px solid;font-weight:700;white-space:nowrap;
+  }
+  .tag-ali{color:#c2410c;background:#fff7ed;border-color:#fed7aa}
+  .tag-vol{color:#1d4ed8;background:#eff6ff;border-color:#bfdbfe}
+  .tag-tx{color:#0f766e;background:#f0fdfa;border-color:#99f6e4}
+  .tag-az{color:#0f4c81;background:#eff6ff;border-color:#bfdbfe}
+  .tag-aws{color:#7c2d12;background:#fff7ed;border-color:#fed7aa}
+  .tier{font-size:11px;color:var(--muted);font-weight:600}
+  .callout{
+    border-left:4px solid #3b82f6;background:#eff6ff;
+    padding:14px 18px;border-radius:0 10px 10px 0;margin:18px 0;
+    font-size:13.5px;color:#1e3a5f;
+  }
+  .callout.warn{border-left-color:#f59e0b;background:var(--amber-soft);color:#5b3b06}
+  .callout strong{font-weight:800}
+  .chart{
+    background:#fff;border:1px solid var(--line);border-radius:12px;
+    padding:18px 20px;margin-top:14px;
+  }
+  .chart-title{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:12px}
+  .bar-row{display:grid;grid-template-columns:170px 1fr 76px;gap:10px;align-items:center;margin:6px 0}
+  .bar-label{font-size:12px;color:#33445c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar-track{height:17px;background:#eef3fa;border-radius:4px;overflow:hidden}
+  .bar{height:100%;border-radius:4px;min-width:2px}
+  .bar-val{font-size:12px;text-align:right;font-variant-numeric:tabular-nums;color:#0b1220;font-weight:700}
+  .legend{display:flex;gap:14px;margin-top:12px;font-size:11.5px;color:var(--muted)}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+  .pros-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+  .vendor-card{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  .vendor-head{padding:13px 16px;color:#fff;font-weight:800;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+  .vendor-head small{font-size:11px;font-weight:600;opacity:.9}
+  .vendor-head.ali{background:linear-gradient(135deg,#ff7a1a,#d94e00)}
+  .vendor-head.vol{background:linear-gradient(135deg,#2f7bff,#0b46c4)}
+  .vendor-head.tx{background:linear-gradient(135deg,#00b3b3,#007a7a)}
+  .vendor-head.az{background:linear-gradient(135deg,#0078d4,#004578)}
+  .vendor-head.aws{background:linear-gradient(135deg,#ff9900,#c2410c)}
+  .pros-grid.two{grid-template-columns:repeat(2,1fr)}
+  .vendor-body{padding:14px 16px 16px}
+  .vendor-body h4{margin:0 0 6px;font-size:12px;color:var(--green);letter-spacing:.04em}
+  .vendor-body h4.con{color:#b91c1c;margin-top:12px}
+  .vendor-body ul{margin:0;padding-left:16px;font-size:12.5px;color:#33445c;line-height:1.75}
+  .vendor-body li{margin:2px 0}
+  .adv-table td:first-child{font-weight:700;white-space:nowrap}
+  .rec-table td:first-child{font-weight:700;white-space:nowrap}
+  .badge-soft{display:inline-block;font-size:11px;padding:1px 6px;border-radius:4px;background:#eef3fa;color:#475569;font-weight:700;margin-left:4px}
+  .source-table{font-size:12px}
+  .source-table td{vertical-align:top}
+  .source-table .url{color:#155eef;word-break:break-all;font-size:11.5px}
+  .method-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+  .method{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 15px}
+  .method .n{font-size:11px;font-weight:800;color:#155eef;letter-spacing:.08em}
+  .method .t{font-weight:800;margin:3px 0 4px;font-size:13.5px}
+  .method .d{font-size:12px;color:var(--muted);line-height:1.65}
+  .footnote{font-size:11.5px;color:var(--muted);line-height:1.7;margin-top:8px}
+  .board{
+    background:
+      radial-gradient(700px 260px at 92% -20%,rgba(41,121,255,.45),transparent 60%),
+      linear-gradient(135deg,#0a1526 0%,#10243f 55%,#173b5e 100%);
+    color:#fff;border-radius:16px;padding:24px 26px;margin:20px 0 26px;
+    box-shadow:0 18px 40px rgba(8,24,48,.18);
+  }
+  .board-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;border-bottom:1px solid rgba(255,255,255,.16);padding-bottom:14px}
+  .board-kicker{font-size:11px;font-weight:800;letter-spacing:.16em;color:#8fc0ff}
+  .board h3{color:#fff;font-size:21px;margin:4px 0 0;letter-spacing:-.01em}
+  .board-note{font-size:11.5px;color:#c9d7e8;text-align:right;line-height:1.6}
+  .budget-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+  .budget{background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:14px 15px}
+  .budget .tier-label{font-size:12px;font-weight:800;color:#9fd0ff;letter-spacing:.04em}
+  .budget .big{font-size:23px;font-weight:800;letter-spacing:-.02em;margin:4px 0 2px;line-height:1.2}
+  .budget .unit{font-size:11px;color:#c9d7e8}
+  .budget .small{font-size:11.5px;color:#dbe7f6;margin-top:7px;line-height:1.6}
+  .board-conclusion{font-size:13px;color:#e6eef9;line-height:1.8;border-top:1px solid rgba(255,255,255,.16);padding-top:12px}
+  .board-conclusion strong{color:#ffd2a8}
+  .formula{
+    background:#0f172a;color:#dbeafe;border-radius:10px;padding:12px 16px;
+    font-size:12.5px;line-height:1.8;margin:14px 0;overflow-x:auto;
+  }
+  .formula code{color:#93c5fd;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+  .total-table td{padding:9px 10px}
+  .total-table th{font-size:11.5px}
+  .range-pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap}
+  .range-pill.low{background:#ecfdf5;color:#047857}
+  .range-pill.mid{background:#eff6ff;color:#1d4ed8}
+  .range-pill.high{background:#fff7ed;color:#c2410c}
+  .lever{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:14px 0}
+  .lever .item{background:#fff;border:1px solid var(--line);border-radius:10px;padding:13px 15px}
+  .lever .item .t{font-size:12.5px;font-weight:800;margin-bottom:4px}
+  .lever .item .d{font-size:12px;color:var(--muted);line-height:1.65}
+  footer{border-top:1px solid var(--line);background:#fff;padding:22px 0;color:var(--muted);font-size:12px}
+  .nowrap{white-space:nowrap}
+  @media (max-width:980px){
+    .kpi-grid{grid-template-columns:repeat(2,1fr)}
+    .pros-grid{grid-template-columns:1fr}
+    .pros-grid.two{grid-template-columns:1fr}
+    .method-grid{grid-template-columns:1fr}
+    .bar-row{grid-template-columns:130px 1fr 66px}
+  }
+  @media (max-width:640px){
+    .wrap{width:calc(100% - 28px)}
+    .hero{padding:40px 0 30px}
+    .kpi-grid{grid-template-columns:1fr}
+    .budget-grid{grid-template-columns:1fr}
+    .board-head{flex-direction:column;align-items:flex-start}
+    .board-note{text-align:left}
+    .lever{grid-template-columns:1fr}
+    .table-wrap table{min-width:760px}
+    table{font-size:12px}
+    thead th,tbody td{padding:8px}
+  }
+  @media print{
+    body{background:#fff;font-size:11px}
+    .toc{display:none}
+    .hero{background:#0b1220!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .board{background:#0b1220!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;box-shadow:none;break-inside:avoid}
+    .budget,.lever .item{break-inside:avoid}
+    .card,.table-wrap,.chart,.vendor-card{box-shadow:none}
+    section{break-inside:avoid}
+    a{color:#000}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">Five-Vendor Model API Cost Research · 2026 Q4</div>
+    <h1>五家大模型 API<br><span>Token 计费与总价对比</span></h1>
+    <p class="lede">
+      覆盖阿里云百炼、火山方舟、腾讯云 TokenHub、Azure OpenAI / Microsoft Foundry、Amazon Bedrock 五家官方价格，拆解旗舰、主力、轻量三档，逐项对比缓存、批量、预置吞吐、免费额度、配额与跨境合规，并给出采购视角的三档总价与选型建议。
+    </p>
+    <div class="meta">
+      <span>数据截止：2026-12-22 19:30（北京时间）</span>
+      <span>中国三家：人民币 / 百万 Token</span>
+      <span>国际两家：美元 / 百万 Token</span>
+      <span>汇率：1 USD = 6.7060 CNY（2026-12-22 中间价）</span>
+      <span>均为刊例价，不含税与活动赠金</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#summary">结论摘要</a>
+    <a href="#pricing">分档价格</a>
+    <a href="#rules">计费规则</a>
+    <a href="#context">上下文阶梯</a>
+    <a href="#cost">成本测算</a>
+    <a href="#total">总价分析</a>
+    <a href="#compare">优劣势</a>
+    <a href="#choice">选型建议</a>
+    <a href="#risk">注意事项</a>
+    <a href="#global">国际对比</a>
+    <a href="#sources">数据来源</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- 结论摘要 -->
+  <section id="summary">
+    <div class="sec-head"><span class="sec-num">01</span><h2>结论摘要</h2></div>
+    <p class="sec-desc">先看四个价格锚点，再看结构差异。所有数字均来自官方价格页，查询时间为 2026-12-22 18:40–19:30（北京时间）。</p>
+
+    <div class="kpi-grid">
+      <div class="kpi tx">
+        <div class="label">旗舰档最低（限时）</div>
+        <div class="value">3 / 9 <small>元/百万 Token</small></div>
+        <div class="note">腾讯 Hy4 限时 5 折，截止 2026-12-31；刊例价 6 / 18。</div>
+      </div>
+      <div class="kpi ali">
+        <div class="label">当前代主力最低</div>
+        <div class="value">2 / 8 <small>元/百万 Token</small></div>
+        <div class="note">阿里 qwen3.7-plus；页面标注限时 8 折，折后 1.6 / 6.4。上一代 Hy3 为 1 / 4，但能力代际较旧。</div>
+      </div>
+      <div class="kpi ali">
+        <div class="label">轻量档最低</div>
+        <div class="value">0.15 / 1.5 <small>元/百万 Token</small></div>
+        <div class="note">阿里 qwen-flash；输入价最低，输出/输入比 10 倍，适合短输出任务。</div>
+      </div>
+      <div class="kpi dark">
+        <div class="label">1M 长文本最低</div>
+        <div class="value">0.5 / 2 <small>元/百万 Token</small></div>
+        <div class="note">腾讯 Hy4 flash，1,024K 内不阶梯；字节 Doubao-Seed-2.2-turbo 为 3 / 15。</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <ul style="margin:0;padding-left:20px;line-height:1.95;font-size:14px">
+        <li><strong>旗舰档：</strong>阿里 qwen4-max 10 / 30；字节 Doubao-Seed-2.1-pro 6 / 30；腾讯 Hy4 6 / 18（12 月 31 日前 3 / 9）。腾讯限时价最低，阿里旗舰单价最高，但多模态与上下文能力最全。</li>
+        <li><strong>主力档：</strong>当前代主力中，阿里 qwen3.7-plus 2 / 8（限时 1.6 / 6.4）综合成本最低；字节 Doubao-Seed-2.2-turbo 3 / 15 胜在 1,024K 不阶梯与缓存 0.15；腾讯当前主力即 Hy4，折后 3 / 9 但能力更强。腾讯上一代 Hy3 为 1 / 4，价格更低，但能力代际较旧。</li>
+        <li><strong>轻量档：</strong>阿里 qwen-flash 0.15 / 1.5 的输入价最低；腾讯 Hy4 flash 0.5 / 2 提供 1M 不阶梯；字节 Doubao-Seed-2.0-mini 0.2 / 2.0 适合超高频短任务。</li>
+        <li><strong>长文本要按绝对账单判断：</strong>阿里 Plus 超过 256K 后输入价涨 3 倍、Flash 涨 8 倍；但 Flash 基数低，500K 场景 1 亿输入 + 1,000 万输出的月成本约 240 元，仍低于 Plus 的约 840 元。字节 2.2-turbo（约 450 元）与腾讯 Hy4（5 折约 390 元）提供更强能力，Hy4 flash（约 70 元）是长文本最低价。</li>
+        <li><strong>缓存与批量：</strong>三家批量推理均为在线价 5 折；主力档缓存命中价最低的是字节 2.2-turbo（0.15，5%）与腾讯 Hy4（0.3，5%）；阿里显式缓存命中 10%，但创建缓存收 125%。字节另收缓存存储费 0.017 元/百万 Token/小时。</li>
+        <li><strong>选型结论：</strong>成本优先选阿里 Flash / 腾讯 Hy4 flash / 字节 mini；长文本选字节 2.2-turbo 或腾讯 Hy4；多模态理解选阿里 qwen4-max / qwen3.8-flash 或字节 2.2-turbo；企业合规与高并发优先腾讯 TokenHub；需要模型广度与云上集成优先阿里百炼。</li>
+        <li><strong>国际两家：</strong>T1 与国内轻量档同一量级（Azure 314、AWS 314 元/月），但 T2 约为国内的 10.5 倍、T3 约为 12–25 倍；仅在跨国合规、OpenAI / Anthropic 模型或全球部署时选用。</li>
+      </ul>
+    </div>
+
+    <div class="callout">
+      <strong>采购负责人</strong>可直接跳到 <a href="#total">06 总价分析</a>：按三档月用量测算月度/年度总费用，区分刊例价与当前优惠价，并给出各档预算区间、推荐方案与谈判清单。
+    </div>
+
+    <div class="callout warn">
+      <strong>时效提醒：</strong>腾讯 Hy4 的 5 折为限时活动，<strong>2026-12-31 23:59:59 结束</strong>；阿里 qwen3.7-plus 的 8 折页面标注“限时”但未写截止日。若把当前价格直接写进年度预算，请按刊例价做基准、把折扣当作下行空间。
+    </div>
+  </section>
+
+  <!-- 分档价格 -->
+  <section id="pricing">
+    <div class="sec-head"><span class="sec-num">02</span><h2>分档价格对比</h2></div>
+    <p class="sec-desc">
+      按“旗舰 / 主力性价比 / 轻量低价”三档选取代表性模型。本节为中国三家，价格均为中国内地刊例价，括号内为当前活动价；Azure 与 AWS 的分档价格、五家总表见第 10 节。
+    </p>
+
+    <h3>2.1 旗舰档：复杂推理、编程与高价值任务</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>厂商</th><th>模型</th><th>上下文</th>
+            <th class="num">输入</th><th class="num">输出</th>
+            <th class="num">缓存命中</th><th class="num">批量（入 / 出）</th>
+            <th>免费额度</th><th>定位与备注</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="tag tag-ali">阿里</span></td>
+            <td class="model">qwen4-max<span class="sub">MoE；文本/图像/视频输入</span></td>
+            <td class="nowrap">1,000K</td>
+            <td class="num">10</td>
+            <td class="num">30</td>
+            <td class="num">1.0 <span class="badge-soft">显式10%</span></td>
+            <td class="num">5 / 15</td>
+            <td class="nowrap">100万 / 90天</td>
+            <td>旗舰全模态，支持深度思考、工具调用、结构化输出；显式缓存创建 12.5（125%），1 小时 TTL 约 20。</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-vol">字节</span></td>
+            <td class="model">Doubao-Seed-2.1-pro<span class="sub">生产级 Agent / 编程</span></td>
+            <td class="nowrap">256K</td>
+            <td class="num best">6</td>
+            <td class="num">30</td>
+            <td class="num">1.2 <span class="badge-soft">20%</span></td>
+            <td class="num">3 / 15</td>
+            <td class="nowrap">50万</td>
+            <td>面向生产级任务，编程、智能体与多模态能力升级；上下文 256K，不适合 500K 级单请求。</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-tx">腾讯</span></td>
+            <td class="model">Hy4<span class="sub">新一代旗舰，首次支持视觉理解</span></td>
+            <td class="nowrap">1,024K</td>
+            <td class="num best">6 <span class="promo">(3)</span></td>
+            <td class="num best">18 <span class="promo">(9)</span></td>
+            <td class="num best">0.3 <span class="promo">(0.15)</span></td>
+            <td class="num best">3 / 9</td>
+            <td class="nowrap">100万 / 1年</td>
+            <td>Agent 与长程任务能力大幅提升；12/31 前按刊例价 5 折。批量价 3 / 9，是否与 5 折叠加需以账单为准。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footnote">数据来源：阿里云百炼模型价格与 qwen4-max 页；火山方舟模型价格与 Doubao-Seed-2.1-pro 模型页；腾讯云 TokenHub 模型价格页。详见文末来源表 [S1][S2][S10][S15]。qwen4-max 的缓存命中价按官方“显式缓存命中 10%”规则计算为约 1.0，具体以缓存计费页为准。</p>
+
+    <h3>2.2 主力性价比档：日常对话、RAG、客服与业务自动化</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>厂商</th><th>模型</th><th>上下文</th>
+            <th class="num">输入</th><th class="num">输出</th>
+            <th class="num">缓存命中</th><th class="num">批量（入 / 出）</th>
+            <th>免费额度</th><th>定位与备注</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="tag tag-ali">阿里</span></td>
+            <td class="model">qwen3.7-plus<span class="sub">多模态 + GUI Agent</span></td>
+            <td class="nowrap">1,000K</td>
+            <td class="num best">2 <span class="promo">(1.6)</span></td>
+            <td class="num best">8 <span class="promo">(6.4)</span></td>
+            <td class="num">0.4 隐式 / 0.2 显式</td>
+            <td class="num">1 / 4</td>
+            <td class="nowrap">100万 / 90天</td>
+            <td>≤256K 为 2 / 8；&gt;256K 跳至 6 / 24。页面标注限时 8 折，未写截止日。视觉理解、GUI 操作、编码与工具调用均衡。</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-vol">字节</span></td>
+            <td class="model">Doubao-Seed-2.2-turbo<span class="sub">Agent / 办公 / 多模态</span></td>
+            <td class="nowrap">1,024K</td>
+            <td class="num">3</td>
+            <td class="num">15</td>
+            <td class="num best">0.15 <span class="badge-soft">5%</span></td>
+            <td class="num">1.5 / 7.5</td>
+            <td class="nowrap">50万</td>
+            <td>1,024K 内不阶梯；音频输入 45，缓存命中音频 2.25；30,000 RPM / 5,000,000 TPM。缓存存储 0.017/百万/小时。</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-tx">腾讯</span></td>
+            <td class="model">Hy3<span class="sub">上一代高性价比</span></td>
+            <td class="nowrap">256K</td>
+            <td class="num best">1</td>
+            <td class="num best">4</td>
+            <td class="num">0.25 <span class="badge-soft">25%</span></td>
+            <td class="num best">0.5 / 2</td>
+            <td class="nowrap">100万 / 1年</td>
+            <td>腾讯当前主力已是 Hy4；Hy3 适合预算敏感、256K 内的上一代负载。缓存折扣相对弱。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footnote">说明：腾讯当前产品线没有与 qwen3.7-plus / 2.2-turbo 同代的“中杯”，Hy4 既是旗舰也是主力，因此表中用上一代 Hy3 展示其性价比下限。[S3][S10][S15]</p>
+
+    <h3>2.3 轻量低价档：高频分类、抽取、审核、短对话</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>厂商</th><th>模型</th><th>上下文</th>
+            <th class="num">输入</th><th class="num">输出</th>
+            <th class="num">缓存命中</th><th class="num">批量（入 / 出）</th>
+            <th>免费额度</th><th>定位与备注</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="tag tag-ali">阿里</span></td>
+            <td class="model">qwen3.8-flash<span class="sub">多模态，1M 上下文</span></td>
+            <td class="nowrap">1,000K</td>
+            <td class="num">0.8</td>
+            <td class="num">2.7</td>
+            <td class="num">0.1 <span class="badge-soft">12.5%</span></td>
+            <td class="num">约 0.4 / 1.35</td>
+            <td class="nowrap">100万 / 90天</td>
+            <td>≤128K 为 0.8 / 2.7；128–256K 为 0.6 / 6；&gt;256K 为 1.2 / 12。支持图/视频输入、Batch。批量价按 5 折推算，官方模型页未单列。</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-ali">阿里</span></td>
+            <td class="model">qwen-flash<span class="sub">Qwen3 系列轻量</span></td>
+            <td class="nowrap">1,000K</td>
+            <td class="num best">0.15</td>
+            <td class="num best">1.5</td>
+            <td class="num">0.03 <span class="badge-soft">20%</span></td>
+            <td class="num best">0.075 / 0.75</td>
+            <td class="nowrap">100万 / 90天</td>
+            <td>≤128K 最低价；128–256K 为 0.6 / 6；&gt;256K 为 1.2 / 12。输出/输入比 10 倍，长输出任务不划算。</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-vol">字节</span></td>
+            <td class="model">Doubao-Seed-2.0-lite<span class="sub">轻量通用</span></td>
+            <td class="nowrap">256K</td>
+            <td class="num">0.6</td>
+            <td class="num">3.6</td>
+            <td class="num">0.12 <span class="badge-soft">20%</span></td>
+            <td class="num">0.3 / 1.8</td>
+            <td class="nowrap">50万</td>
+            <td>≤32K 为 0.6 / 3.6；32–128K 为 0.9 / 5.4；128–256K 为 1.8 / 10.8。适合 32K 内的常规业务。</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-vol">字节</span></td>
+            <td class="model">Doubao-Seed-2.0-mini<span class="sub">超轻量</span></td>
+            <td class="nowrap">256K</td>
+            <td class="num">0.2</td>
+            <td class="num">2.0</td>
+            <td class="num">0.04 <span class="badge-soft">20%</span></td>
+            <td class="num">0.1 / 1.0</td>
+            <td class="nowrap">50万</td>
+            <td>≤32K 为 0.2 / 2.0；32–128K 为 0.4 / 4.0；128–256K 为 0.8 / 8.0。输出/输入比 10 倍。</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-tx">腾讯</span></td>
+            <td class="model">Hy4 flash<span class="sub">日常主力轻量版</span></td>
+            <td class="nowrap">1,024K</td>
+            <td class="num">0.5</td>
+            <td class="num">2</td>
+            <td class="num best">0.02 <span class="badge-soft">4%</span></td>
+            <td class="num">未单列</td>
+            <td class="nowrap">100万 / 1年</td>
+            <td>1,024K 内不阶梯，长文本性价比极高；批量推理页未列出该模型，若有离线需求需以控制台为准。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footnote">数据来源：[S4][S5][S10][S15]。阿里 qwen3.8-flash 的批量价为按平台“Batch 5 折”规则推算；表中“best”仅代表该列最低，不代表综合能力最强。</p>
+  </section>
+
+  <!-- 计费规则 -->
+  <section id="rules">
+    <div class="sec-head"><span class="sec-num">03</span><h2>计费规则差异</h2></div>
+    <p class="sec-desc">同样的“元/百万 Token”，在阶梯、缓存、批量、免费额度和限流上的规则不同，会直接改变实际账单。下表只列影响成本的关键差异。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th style="width:120px">维度</th><th>阿里云百炼</th><th>火山引擎方舟</th><th>腾讯云 TokenHub</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="model">计费公式</td>
+            <td>输入单价 × 输入 Token + 输出单价 × 输出 Token；输出包含思维链与回答。</td>
+            <td>同左；音频输入单独计价；缓存存储按时长另计。</td>
+            <td>同左；输出包含思维链；缓存命中单独计价。</td>
+          </tr>
+          <tr>
+            <td class="model">阶梯计价</td>
+            <td>按<strong>单次请求输入 Token 总量</strong>套档，整单所有 Token 按该档单价结算。Max 不阶梯；Plus 以 256K 为界；Flash 以 128K / 256K 为界。</td>
+            <td>2.2-turbo 在 1,024K 内不阶梯；2.0-pro / lite / mini 以 32K / 128K / 256K 分档；部分旧模型还按输出长度分档。</td>
+            <td>Hy4 / Hy4 flash 在 1,024K 内不阶梯；Hy3 为 256K 单一价；DeepSeek 系列另有高峰/空闲计价。</td>
+          </tr>
+          <tr>
+            <td class="model">上下文缓存</td>
+            <td>显式缓存：创建按 125%（1 小时 TTL 约 200%）、命中通常按 10%；隐式缓存：命中通常按 20%。两者互斥。qwen3.7-plus 显式命中 0.2、隐式 0.4；qwen3.8-flash 命中 0.1（约 12.5%）。</td>
+            <td>缓存命中按模型定价：2.2-turbo 0.15（5%）、2.1-pro 1.2（20%）、lite 0.12（20%）。另收缓存存储 <strong>0.017 元/百万 Token/小时</strong>。低优推理仅支持隐式缓存，无存储费。</td>
+            <td>Hy4 命中 0.3（5%）、Hy4 flash 0.02（4%）、Hy3 0.25（25%）。当前价格页未列缓存写入/存储费。</td>
+          </tr>
+          <tr>
+            <td class="model">批量推理</td>
+            <td>在线价 5 折：qwen4-max 5 / 15；qwen3.7-plus 1 / 4；qwen-flash 0.075 / 0.75。缓存与批量不能同时生效。</td>
+            <td>在线价 5 折：2.2-turbo 1.5 / 7.5；2.1-pro 3 / 15；2.0-mini 0.1 / 1.0。另有“低优推理”同为 5 折，适合可延迟任务。</td>
+            <td>在线价 5 折：Hy4 3 / 9（缓存 0.15）；Hy3 0.5 / 2（缓存 0.125）。Hy4 flash 未在批量页列出。</td>
+          </tr>
+          <tr>
+            <td class="model">免费额度</td>
+            <td>每个模型约 100 万 Token，有效期 90 天，仅华北2（北京）；Batch、调优、部署不抵扣；主账号与 RAM 子账号共享。</td>
+            <td>每个模型 50 万 Token；未开通也可先用；支持“安心体验模式”，接近额度自动暂停，避免意外扣费。</td>
+            <td>每个语言模型 100 万 Token，有效期 1 年；主账号下各模型共享；免费包优先于付费资源包与后付费。</td>
+          </tr>
+          <tr>
+            <td class="model">限流 / 配额</td>
+            <td>主流模型采用动态 TPM，按百炼月消费分档：qwen4-max / qwen3.8-flash 为 500 万 → 1,000 万 → 2,000 万 TPM（≤10万 / 10–100万 / &gt;100万）；RPM 较高，通常不触发。</td>
+            <td>2.2-turbo：30,000 RPM / 5,000,000 TPM；2.1-pro：500 RPM / 1,000,000 TPM。另有 TPM 保障包，可购买预留吞吐。</td>
+            <td>2026-12-21 起主流模型默认 600 RPM / <strong>1,000 万 TPM</strong>；可在配额管理申请提升。</td>
+          </tr>
+          <tr>
+            <td class="model">包月 / 预付</td>
+            <td>AI 通用型节省计划：1,000 元/月起，3/6/12/24 个月，全预付或零预付；文本 A 类最高约 6.8 折，图像/视频 B 类最高 5.3 折。另有资源包与 Token Plan。</td>
+            <td>TPM 保障包：小时后付费或包天预付，可叠加；模型单元包月（专属算力，A/B/C/D 型，参考价 C 型 7,100 元/月，最新以控制台为准）。</td>
+            <td>Token Plan 企业版专业套餐：5 万积分 = 500 元/月，按月自定义；节省计划 1/3/6 个月，全额预付、月承诺 100 万元以上、6 个月最高 8.2 折。</td>
+          </tr>
+          <tr>
+            <td class="model">地域差异</td>
+            <td>北京为基准；新加坡、美国、欧洲、日本、香港价格不同（如 qwen4-max 美国 10.938 / 32.813）。</td>
+            <td>以华北2（北京）为基准；部分模型分地域定价。</td>
+            <td>广州为基准；新加坡价格不同（如 Qwen3.5-Plus 2.936 / 17.614）。</td>
+          </tr>
+          <tr>
+            <td class="model">结算细节</td>
+            <td>免费额度用完可自动转按量；可开启“用完即停”防超支。Batch 与缓存折扣不可叠加。</td>
+            <td>支持模型级 / 接入点级用量上限；免费额度仅抵扣推理 Token，不抵扣插件、知识库。</td>
+            <td>免费额度用尽后若未开启后付费，服务会停止；旧混元平台正逐步迁移至 TokenHub，旧平台不再新增模型。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footnote">来源：[S1][S6][S7][S8][S9][S10][S12][S13][S15][S16][S17][S18][S20]。</p>
+
+    <div class="callout">
+      <strong>三个最容易被忽略的成本项：</strong>① 思维链 Token 按输出计价，推理型模型的真实成本可能是“输入价 × 2–5 倍”；② 阶梯按“单次请求”而非“月累计”，一个 300K 的长请求会把整单拖进高价档；③ 字节的缓存存储费按小时累计，长期缓存 1 亿 Token 每天约 40.8 元。
+    </div>
+  </section>
+
+  <!-- 上下文阶梯 -->
+  <section id="context">
+    <div class="sec-head"><span class="sec-num">04</span><h2>上下文长度如何改变单价</h2></div>
+    <p class="sec-desc">把同一模型在不同输入长度下的“输入/输出”价格放在一张表里，可以看出谁在长文本上真正便宜。单元格格式为“输入 / 输出”。</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>模型</th>
+            <th class="num">≤32K</th>
+            <th class="num">32K–128K</th>
+            <th class="num">128K–256K</th>
+            <th class="num">256K–1M</th>
+            <th>长文本结论</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="model">阿里 qwen4-max</td><td class="num">10 / 30</td><td class="num">10 / 30</td><td class="num">10 / 30</td><td class="num">10 / 30</td><td>1M 内不阶梯，旗舰中长文本最稳。</td></tr>
+          <tr><td class="model">阿里 qwen3.7-plus</td><td class="num best">2 / 8</td><td class="num best">2 / 8</td><td class="num best">2 / 8</td><td class="num">6 / 24</td><td>256K 是分水岭，超过后输入涨 3 倍。</td></tr>
+          <tr><td class="model">阿里 qwen3.8-flash</td><td class="num">0.8 / 2.7</td><td class="num">0.8 / 2.7</td><td class="num">0.6 / 6</td><td class="num">1.2 / 12</td><td>超过 256K 后输入涨 1.5 倍、输出涨 4.4 倍。</td></tr>
+          <tr><td class="model">阿里 qwen-flash</td><td class="num best">0.15 / 1.5</td><td class="num best">0.15 / 1.5</td><td class="num">0.6 / 6</td><td class="num">1.2 / 12</td><td>短文本极致便宜；256K 后输入涨 8 倍。</td></tr>
+          <tr><td class="model">字节 Doubao-Seed-2.2-turbo</td><td class="num">3 / 15</td><td class="num">3 / 15</td><td class="num">3 / 15</td><td class="num best">3 / 15</td><td>1,024K 内单一价，长文本优势最大。</td></tr>
+          <tr><td class="model">字节 Doubao-Seed-2.0-pro</td><td class="num">3.2 / 16</td><td class="num">4.8 / 24</td><td class="num">9.6 / 48</td><td class="num">不支持</td><td>256K 上限，超长文本会直接失败。</td></tr>
+          <tr><td class="model">腾讯 Hy4</td><td class="num">6 / 18</td><td class="num">6 / 18</td><td class="num">6 / 18</td><td class="num">6 / 18</td><td>1,024K 内不阶梯；5 折后 3 / 9。</td></tr>
+          <tr><td class="model">腾讯 Hy4 flash</td><td class="num">0.5 / 2</td><td class="num">0.5 / 2</td><td class="num">0.5 / 2</td><td class="num best">0.5 / 2</td><td>1,024K 内不阶梯，长文本单价最低。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footnote">来源：[S1][S3][S4][S5][S10][S15]。表中“不支持”指官方模型上下文上限不足 256K，并非价格缺失。</p>
+
+    <div class="callout warn">
+      <strong>长文本选型的一个反直觉结论：</strong>在 500K 输入、10M 输出的月度场景下，阿里 qwen3.8-flash 的账单约 240 元，反而低于 qwen3.7-plus 的约 840 元，也低于字节 2.2-turbo 的约 450 元。原因是 Flash 虽然从 0.8 / 2.7 跳到 1.2 / 12，但基数低；Plus 则从 2 / 8 跳到 6 / 24。判断长文本成本必须算绝对账单，不能只看“涨了几倍”。
+    </div>
+  </section>
+
+  <!-- 成本测算 -->
+  <section id="cost">
+    <div class="sec-head"><span class="sec-num">05</span><h2>三个典型场景的月度成本测算</h2></div>
+    <p class="sec-desc">
+      统一假设：中国内地刊例价、无缓存、无批量、无预付折扣；输出 Token 已包含思维链。金额单位为元/月。指数以该场景最低成本 = 100。
+    </p>
+
+    <div class="method-grid">
+      <div class="method">
+        <div class="n">场景 A</div>
+        <div class="t">高频短文本</div>
+        <div class="d">1 亿输入 + 3,000 万输出；平均单请求 1K 输入。典型：客服、分类、抽取、审核。</div>
+      </div>
+      <div class="method">
+        <div class="n">场景 B</div>
+        <div class="t">长文档处理</div>
+        <div class="d">1 亿输入 + 1,000 万输出；单请求 500K 输入。典型：合同审阅、长报告、代码仓库问答。</div>
+      </div>
+      <div class="method">
+        <div class="n">场景 C</div>
+        <div class="t">输出密集型</div>
+        <div class="d">3,000 万输入 + 3,000 万输出。典型：深度推理、长文生成、Agent 多步执行。</div>
+      </div>
+    </div>
+
+    <h3>5.1 场景 A：高频短文本（1 亿输入 / 3,000 万输出）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>模型</th><th class="num">输入成本</th><th class="num">输出成本</th><th class="num">月合计</th><th class="num">指数</th><th>备注</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="model">阿里 qwen-flash</td><td class="num">15</td><td class="num">45</td><td class="num best">60</td><td class="num">100</td><td>短输入、短输出的极限低价。</td></tr>
+          <tr><td class="model">字节 Doubao-Seed-2.0-mini</td><td class="num">20</td><td class="num">60</td><td class="num">80</td><td class="num">133</td><td>输出/输入比 10 倍，长输出会迅速变贵。</td></tr>
+          <tr><td class="model">腾讯 Hy4 flash</td><td class="num">50</td><td class="num">60</td><td class="num">110</td><td class="num">183</td><td>1M 上下文不阶梯，短任务也不吃亏。</td></tr>
+          <tr><td class="model">阿里 qwen3.8-flash</td><td class="num">80</td><td class="num">81</td><td class="num">161</td><td class="num">268</td><td>质量与成本的平衡点。</td></tr>
+          <tr><td class="model">字节 Doubao-Seed-2.0-lite</td><td class="num">60</td><td class="num">108</td><td class="num">168</td><td class="num">280</td><td>32K 内表现稳定。</td></tr>
+          <tr><td class="model">腾讯 Hy3</td><td class="num">100</td><td class="num">120</td><td class="num">220</td><td class="num">367</td><td>上一代，256K 内仍可用。</td></tr>
+          <tr><td class="model">阿里 qwen3.7-plus</td><td class="num">200</td><td class="num">240</td><td class="num">440 <span class="promo">(352)</span></td><td class="num">733</td><td>限时 8 折后 352，质量更高。</td></tr>
+          <tr><td class="model">字节 Doubao-Seed-2.2-turbo</td><td class="num">300</td><td class="num">450</td><td class="num">750</td><td class="num">1,250</td><td>1M 不阶梯，短任务溢价明显。</td></tr>
+          <tr><td class="model">腾讯 Hy4</td><td class="num">600</td><td class="num">540</td><td class="num">1,140 <span class="promo">(570)</span></td><td class="num">1,900</td><td>5 折后 570，旗舰能力下探。</td></tr>
+          <tr><td class="model">字节 Doubao-Seed-2.1-pro</td><td class="num">600</td><td class="num">900</td><td class="num">1,500</td><td class="num">2,500</td><td>生产级任务，单价高。</td></tr>
+          <tr><td class="model">阿里 qwen4-max</td><td class="num">1,000</td><td class="num">900</td><td class="num">1,900</td><td class="num">3,167</td><td>旗舰全模态，成本最高。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="chart">
+      <div class="chart-title">场景 A 月成本对比（元，按刊例价）</div>
+      <div class="bar-row"><span class="bar-label">阿里 qwen-flash</span><div class="bar-track"><div class="bar" style="width:3.2%;background:#ff6a00"></div></div><span class="bar-val">60</span></div>
+      <div class="bar-row"><span class="bar-label">字节 2.0-mini</span><div class="bar-track"><div class="bar" style="width:4.2%;background:#1967ff"></div></div><span class="bar-val">80</span></div>
+      <div class="bar-row"><span class="bar-label">腾讯 Hy4 flash</span><div class="bar-track"><div class="bar" style="width:5.8%;background:#00a3a3"></div></div><span class="bar-val">110</span></div>
+      <div class="bar-row"><span class="bar-label">阿里 qwen3.8-flash</span><div class="bar-track"><div class="bar" style="width:8.5%;background:#ff6a00"></div></div><span class="bar-val">161</span></div>
+      <div class="bar-row"><span class="bar-label">字节 2.0-lite</span><div class="bar-track"><div class="bar" style="width:8.8%;background:#1967ff"></div></div><span class="bar-val">168</span></div>
+      <div class="bar-row"><span class="bar-label">腾讯 Hy3</span><div class="bar-track"><div class="bar" style="width:11.6%;background:#00a3a3"></div></div><span class="bar-val">220</span></div>
+      <div class="bar-row"><span class="bar-label">阿里 qwen3.7-plus</span><div class="bar-track"><div class="bar" style="width:23.2%;background:#ff6a00"></div></div><span class="bar-val">440</span></div>
+      <div class="bar-row"><span class="bar-label">字节 2.2-turbo</span><div class="bar-track"><div class="bar" style="width:39.5%;background:#1967ff"></div></div><span class="bar-val">750</span></div>
+      <div class="bar-row"><span class="bar-label">腾讯 Hy4</span><div class="bar-track"><div class="bar" style="width:60%;background:#00a3a3"></div></div><span class="bar-val">1,140</span></div>
+      <div class="bar-row"><span class="bar-label">字节 2.1-pro</span><div class="bar-track"><div class="bar" style="width:78.9%;background:#1967ff"></div></div><span class="bar-val">1,500</span></div>
+      <div class="bar-row"><span class="bar-label">阿里 qwen4-max</span><div class="bar-track"><div class="bar" style="width:100%;background:#ff6a00"></div></div><span class="bar-val">1,900</span></div>
+      <div class="legend"><span><i style="background:#ff6a00"></i>阿里</span><span><i style="background:#1967ff"></i>字节</span><span><i style="background:#00a3a3"></i>腾讯</span></div>
+    </div>
+
+    <h3>5.2 场景 B：长文档（1 亿输入 / 1,000 万输出，单请求 500K）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>模型</th><th class="num">输入成本</th><th class="num">输出成本</th><th class="num">月合计</th><th class="num">指数</th><th>备注</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="model">腾讯 Hy4 flash</td><td class="num">50</td><td class="num">20</td><td class="num best">70</td><td class="num">100</td><td>1M 内 0.5 / 2，长文本单价最低。</td></tr>
+          <tr><td class="model">阿里 qwen-flash</td><td class="num">120</td><td class="num">120</td><td class="num">240</td><td class="num">343</td><td>256K 后跳 1.2 / 12，但基数低，绝对成本仍低。</td></tr>
+          <tr><td class="model">阿里 qwen3.8-flash</td><td class="num">120</td><td class="num">120</td><td class="num">240</td><td class="num">343</td><td>同上；若可接受 Flash 能力，长文本性价比很高。</td></tr>
+          <tr><td class="model">字节 Doubao-Seed-2.2-turbo</td><td class="num">300</td><td class="num">150</td><td class="num">450</td><td class="num">643</td><td>1M 内 3 / 15，不阶梯。</td></tr>
+          <tr><td class="model">腾讯 Hy4</td><td class="num">600</td><td class="num">180</td><td class="num">780 <span class="promo">(390)</span></td><td class="num">1,114</td><td>5 折后 390，旗舰长文本最优。</td></tr>
+          <tr><td class="model">阿里 qwen3.7-plus</td><td class="num">600</td><td class="num">240</td><td class="num">840</td><td class="num">1,200</td><td>500K 进入 6 / 24 档，输入输出同时跳档。</td></tr>
+          <tr><td class="model">阿里 qwen4-max</td><td class="num">1,000</td><td class="num">300</td><td class="num">1,300</td><td class="num">1,857</td><td>1M 不阶梯，但旗舰单价高。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footnote">阿里 qwen3.8-flash / qwen-flash 在 500K 输入时按 1.2 / 12 计；qwen3.7-plus 按 6 / 24 计；qwen4-max、2.2-turbo、Hy4、Hy4 flash 均不阶梯。字节 2.1-pro 与腾讯 Hy3 因 256K 上限无法覆盖 500K 单请求，未列入本表。</p>
+
+    <h3>5.3 场景 C：输出密集型（3,000 万输入 / 3,000 万输出）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>模型</th><th class="num">输出/输入比</th><th class="num">月合计</th><th class="num">指数</th><th>适用判断</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="model">阿里 qwen-flash</td><td class="num">10×</td><td class="num best">49.5</td><td class="num">100</td><td>单价极低，但输出/输入比 10 倍，适合短输出。</td></tr>
+          <tr><td class="model">字节 Doubao-Seed-2.0-mini</td><td class="num">10×</td><td class="num">66</td><td class="num">133</td><td>超轻量，适合短输出、高频调用。</td></tr>
+          <tr><td class="model">腾讯 Hy4 flash</td><td class="num">4×</td><td class="num">75</td><td class="num">152</td><td>轻量生成，1M 内不阶梯。</td></tr>
+          <tr><td class="model">阿里 qwen3.8-flash</td><td class="num">3.4×</td><td class="num">105</td><td class="num">212</td><td>质量与成本平衡。</td></tr>
+          <tr><td class="model">字节 Doubao-Seed-2.0-lite</td><td class="num">6×</td><td class="num">126</td><td class="num">255</td><td>32K 内表现稳定。</td></tr>
+          <tr><td class="model">腾讯 Hy3</td><td class="num">4×</td><td class="num">150</td><td class="num">303</td><td>256K 内的生成任务。</td></tr>
+          <tr><td class="model">阿里 qwen3.7-plus</td><td class="num">4×</td><td class="num">300 <span class="promo">(240)</span></td><td class="num">606</td><td>输出密集场景的主力选择。</td></tr>
+          <tr><td class="model">字节 Doubao-Seed-2.2-turbo</td><td class="num">5×</td><td class="num">540</td><td class="num">1,091</td><td>Agent 多步执行，输出占比高时偏贵。</td></tr>
+          <tr><td class="model">腾讯 Hy4</td><td class="num">3×</td><td class="num">720 <span class="promo">(360)</span></td><td class="num">1,455</td><td>5 折后性价比突出，旗舰生成首选。</td></tr>
+          <tr><td class="model">字节 Doubao-Seed-2.1-pro</td><td class="num">5×</td><td class="num">1,080</td><td class="num">2,182</td><td>高价值任务，成本不敏感时使用。</td></tr>
+          <tr><td class="model">阿里 qwen4-max</td><td class="num">3×</td><td class="num">1,200</td><td class="num">2,424</td><td>旗舰全模态，适合高价值复杂任务。</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footnote">“输出/输入比”越低，越适合推理、长文生成等输出密集型负载。旗舰中 qwen4-max 与 Hy4 为 3 倍，是最低；字节 2.0-lite / 2.0-mini 与阿里 qwen-flash 为 6–10 倍，输出越多越不划算。本表按 3,000 万输入 / 3,000 万输出测算，指数以 qwen-flash 的 49.5 元 = 100。</p>
+  </section>
+
+  <!-- 总价分析（采购视角） -->
+  <section id="total">
+    <div class="sec-head"><span class="sec-num">06</span><h2>总价分析：采购视角的三档用量测算</h2></div>
+    <p class="sec-desc">
+      这一节写给负责采购的老板：不讨论模型参数，只回答三个问题——一年要花多少钱、钱花在哪、怎么谈。档位与月用量是本文设定的规划假设，价格取自 2026-12-22 官方页；实际账单会因缓存命中、批量占比、输出长度和失败重试而偏离。
+    </p>
+
+    <div class="board">
+      <div class="board-head">
+        <div>
+          <div class="board-kicker">PROCUREMENT SUMMARY · 采购一页纸</div>
+          <h3>三档月用量，三种预算量级</h3>
+        </div>
+        <div class="board-note">人民币 · 仅 Token 费用<br>含缓存与批量优化 · 2026-12-22 价</div>
+      </div>
+      <div class="budget-grid">
+        <div class="budget">
+          <div class="tier-label">T1 部门试点</div>
+          <div class="big">2,800–4,200</div>
+          <div class="unit">元 / 年（三家区间，含 15% 缓冲）</div>
+          <div class="small">2 亿输入 + 6,000 万输出 / 月<br>约 20 万次请求 / 月</div>
+        </div>
+        <div class="budget">
+          <div class="tier-label">T2 规模生产</div>
+          <div class="big">39,000–114,000</div>
+          <div class="unit">元 / 年（三家区间，含 15% 缓冲）</div>
+          <div class="small">10 亿输入 + 3 亿输出 / 月<br>约 50 万次请求 / 月</div>
+        </div>
+        <div class="budget">
+          <div class="tier-label">T3 集团级</div>
+          <div class="big">317,000–840,000</div>
+          <div class="unit">元 / 年（三家区间，含 15% 缓冲）</div>
+          <div class="small">50 亿输入 + 15 亿输出 / 月<br>约 125 万次请求 / 月</div>
+        </div>
+      </div>
+      <div class="board-conclusion">
+        <strong>采购结论：</strong>T1 选腾讯 Hy4 flash，年费约 2,400 元；T2 选阿里 qwen3.7-plus，年费约 3.4 万–4.0 万元；T3 选腾讯 Hy4，5 折窗口内年费约 27.5 万元，恢复刊例价后约 43.1 万元。三档都不建议只签一家：保留第二供应商，作为价格与供应的双保险。
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>国际两家未计入本页预算：</strong>Azure 与 AWS 的 T1 与国内轻量档同一量级（约 3,600–3,800 元/年），但 T2 约为国内最低的 10.5 倍、T3 约为 12–25 倍。跨国合规、OpenAI/Anthropic 模型或全球部署场景，见第 10 节五家总价。
+    </div>
+
+    <h3>6.1 档位定义与测算口径</h3>
+    <div class="table-wrap">
+      <table class="total-table">
+        <thead>
+          <tr>
+            <th>档位</th><th>典型场景</th><th class="num">月请求量</th><th class="num">平均单请求（入 / 出）</th>
+            <th class="num">月输入</th><th class="num">月输出</th><th class="num">缓存命中率（输入）</th><th class="num">批量占比（Token）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="model">T1 部门试点</td><td>单业务线、客服/审核/文档助手</td><td class="num">20 万</td><td class="num">1K / 300</td><td class="num">2 亿</td><td class="num">6,000 万</td><td class="num">20%</td><td class="num">10%</td></tr>
+          <tr><td class="model">T2 规模生产</td><td>核心业务上线、RAG/Agent 常态化</td><td class="num">50 万</td><td class="num">2K / 600</td><td class="num">10 亿</td><td class="num">3 亿</td><td class="num">40%</td><td class="num">25%</td></tr>
+          <tr><td class="model">T3 集团级</td><td>多业务线、长文档、批量离线处理</td><td class="num">125 万</td><td class="num">4K / 1.2K</td><td class="num">50 亿</td><td class="num">15 亿</td><td class="num">60%</td><td class="num">35%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="formula">
+      月费 = 输入量 × <code>[(1−b)(h×缓存价 + (1−h)×输入价) + b×批量输入价]</code> + 输出量 × <code>[(1−b)×输出价 + b×批量输出价]</code><br>
+      h = 缓存命中率，b = 批量占比；输入/输出量单位为百万 Token。
+    </div>
+
+    <div class="callout">
+      <strong>口径说明：</strong>① 中国内地刊例价，人民币，不含税；② 输出含思维链；③ 批量部分不叠加缓存，按保守口径计算；④ 不含重试、失败调用、embedding/rerank、搜索插件、向量库、平台与人力；⑤ 年费 = 月费 × 12，假设用量不变；⑥ 优惠价仅覆盖当前活动——阿里 qwen3.7-plus 8 折、腾讯 Hy4 5 折至 2026-12-31，批量是否叠加优惠以账单为准；⑦ 优惠列与刊例列相同，表示该模型当前无活动价。
+    </div>
+    <p class="footnote">价格与折扣来源：[S1][S3][S4][S8][S10][S15][S17]，详见第 11 节来源表。</p>
+
+    <h3>6.2 T1 部门试点：月度与年度总价</h3>
+    <div class="table-wrap">
+      <table class="total-table">
+        <thead>
+          <tr>
+            <th>方案</th><th>代表模型</th><th class="num">无优化月费</th><th class="num">优化后月费（刊例）</th>
+            <th class="num">优化后月费（优惠）</th><th class="num">年费（刊例）</th><th class="num">年费（优惠）</th><th class="num">优化节省</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="tag tag-ali">阿里</span></td>
+            <td class="model">qwen3.8-flash<span class="sub">多模态，1M 上下文</span></td>
+            <td class="num">322.0</td><td class="num">280.7</td><td class="num">280.7</td>
+            <td class="num">3,368</td><td class="num">3,368</td><td class="num">12.8%</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-vol">字节</span></td>
+            <td class="model">Doubao-Seed-2.0-lite<span class="sub">轻量通用</span></td>
+            <td class="num">336.0</td><td class="num">301.9</td><td class="num">301.9</td>
+            <td class="num">3,623</td><td class="num">3,623</td><td class="num">10.1%</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-tx">腾讯</span></td>
+            <td class="model">Hy4 flash<span class="sub">1M 不阶梯</span></td>
+            <td class="num">220.0</td><td class="num best">202.7</td><td class="num best">202.7</td>
+            <td class="num best">2,433</td><td class="num best">2,433</td><td class="num">7.9%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footnote">无优化 = 全量在线、无缓存/批量。T1 月用量 2 亿输入 + 6,000 万输出。qwen3.8-flash 批量价按平台“Batch 5 折”规则推算；Hy4 flash 批量未单列，按无批量折扣计。若只看文本、可接受上一代 qwen-flash，阿里月费可降至约 110 元、年费约 1,316 元，但多模态与质量弱于 qwen3.8-flash。</p>
+
+    <h3>6.3 T2 规模生产：月度与年度总价</h3>
+    <div class="table-wrap">
+      <table class="total-table">
+        <thead>
+          <tr>
+            <th>方案</th><th>代表模型</th><th class="num">无优化月费</th><th class="num">优化后月费（刊例）</th>
+            <th class="num">优化后月费（优惠）</th><th class="num">年费（刊例）</th><th class="num">年费（优惠）</th><th class="num">优化节省（刊例 / 优惠）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="tag tag-ali">阿里</span></td>
+            <td class="model">qwen3.7-plus<span class="sub">2 / 8；限时 8 折</span></td>
+            <td class="num">4,400.0</td><td class="num best">3,370.0</td><td class="num best">2,830.0</td>
+            <td class="num best">40,440</td><td class="num best">33,960</td><td class="num">23.4% / 35.7%</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-vol">字节</span></td>
+            <td class="model">Doubao-Seed-2.2-turbo<span class="sub">3 / 15；1,024K 不阶梯</span></td>
+            <td class="num">7,500.0</td><td class="num">5,707.5</td><td class="num">5,707.5</td>
+            <td class="num">68,490</td><td class="num">68,490</td><td class="num">23.9% / 23.9%</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-tx">腾讯</span></td>
+            <td class="model">Hy4<span class="sub">6 / 18；限时 5 折</span></td>
+            <td class="num">11,400.0</td><td class="num">8,265.0</td><td class="num">4,845.0</td>
+            <td class="num">99,180</td><td class="num">58,140</td><td class="num">27.5% / 57.5%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footnote">阿里优惠按在线 8 折、缓存按原价、批量 1/4 不叠加；若批量同享 8 折，月费约 2,720。腾讯优惠按在线推理（含缓存命中）5 折、批量 3/9 不叠加；若批量同享 5 折，月费约 4,133。上一代 Hy3：月费约 1,700、年费约 20,400，但 256K 上限、能力代际较旧。</p>
+
+    <h3>6.4 T3 集团级：月度与年度总价</h3>
+    <div class="table-wrap">
+      <table class="total-table">
+        <thead>
+          <tr>
+            <th>方案</th><th>代表模型</th><th class="num">无优化月费</th><th class="num">优化后月费（刊例）</th>
+            <th class="num">优化后月费（优惠）</th><th class="num">年费（刊例）</th><th class="num">年费（优惠）</th><th class="num">优化节省（刊例 / 优惠）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="tag tag-ali">阿里</span></td>
+            <td class="model">qwen4-max<span class="sub">10 / 30；全模态旗舰</span></td>
+            <td class="num">95,000</td><td class="num">60,825</td><td class="num">60,825</td>
+            <td class="num">729,900</td><td class="num">729,900</td><td class="num">36.0% / 36.0%</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-vol">字节</span></td>
+            <td class="model">Doubao-Seed-2.1-pro<span class="sub">6 / 30；256K 上限</span></td>
+            <td class="num">75,000</td><td class="num">52,515</td><td class="num">52,515</td>
+            <td class="num">630,180</td><td class="num">630,180</td><td class="num">30.0% / 30.0%</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-tx">腾讯</span></td>
+            <td class="model">Hy4<span class="sub">6 / 18；限时 5 折</span></td>
+            <td class="num">57,000</td><td class="num best">35,910</td><td class="num best">22,943</td>
+            <td class="num best">430,920</td><td class="num best">275,310</td><td class="num">37.0% / 59.7%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footnote">腾讯优惠按在线 5 折、批量 3/9 不叠加；若批量同享 5 折，月费约 17,955、年费约 215,460。无优化 = 全量在线、无缓存/批量；优化后 = 60% 缓存命中 + 35% 批量占比。字节 2.1-pro 仅 256K，若 T3 含 500K 级单请求，需改用 2.2-turbo 或拆分请求。</p>
+
+    <h3>6.5 三档总价汇总与预算区间</h3>
+    <div class="table-wrap">
+      <table class="total-table">
+        <thead>
+          <tr>
+            <th>档位</th><th class="num">月用量（输入 / 输出）</th><th class="num">阿里（月 / 年）</th>
+            <th class="num">字节（月 / 年）</th><th class="num">腾讯（月 / 年）</th><th>最低方案</th><th class="num">建议预算（年，含 15% 缓冲）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="model">T1 部门试点</td><td class="num">2 亿 / 6,000 万</td>
+            <td class="num">281 / 3,368</td><td class="num">302 / 3,623</td><td class="num best">203 / 2,433</td>
+            <td>腾讯 Hy4 flash</td><td class="num"><span class="range-pill low">2,800–4,200</span></td>
+          </tr>
+          <tr>
+            <td class="model">T2 规模生产</td><td class="num">10 亿 / 3 亿</td>
+            <td class="num best">3,370（优惠 2,830）<br>40,440（33,960）</td>
+            <td class="num">5,708<br>68,490</td>
+            <td class="num">8,265（优惠 4,845）<br>99,180（58,140）</td>
+            <td>阿里 qwen3.7-plus</td><td class="num"><span class="range-pill mid">39,000–114,000</span></td>
+          </tr>
+          <tr>
+            <td class="model">T3 集团级</td><td class="num">50 亿 / 15 亿</td>
+            <td class="num">60,825<br>729,900</td><td class="num">52,515<br>630,180</td>
+            <td class="num best">35,910（优惠 22,943）<br>430,920（275,310）</td>
+            <td>腾讯 Hy4</td><td class="num"><span class="range-pill high">317,000–840,000</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footnote">表中“月 / 年”均为含缓存与批量的优化后价格；括号内为当前优惠价。建议预算 = 三档测算上沿 × 1.15，用于覆盖重试、峰值、输出超长与价格波动。</p>
+
+    <div class="chart">
+      <div class="chart-title">T3 集团级年费对比（万元，含缓存与批量优化）</div>
+      <div class="bar-row"><span class="bar-label">阿里 qwen4-max</span><div class="bar-track"><div class="bar" style="width:100%;background:#ff6a00"></div></div><span class="bar-val">73.0</span></div>
+      <div class="bar-row"><span class="bar-label">字节 2.1-pro</span><div class="bar-track"><div class="bar" style="width:86.3%;background:#1967ff"></div></div><span class="bar-val">63.0</span></div>
+      <div class="bar-row"><span class="bar-label">腾讯 Hy4（刊例）</span><div class="bar-track"><div class="bar" style="width:59.0%;background:#00a3a3"></div></div><span class="bar-val">43.1</span></div>
+      <div class="bar-row"><span class="bar-label">腾讯 Hy4（5 折）</span><div class="bar-track"><div class="bar" style="width:37.7%;background:#00a3a3;opacity:.55"></div></div><span class="bar-val">27.5</span></div>
+      <div class="legend"><span><i style="background:#ff6a00"></i>阿里</span><span><i style="background:#1967ff"></i>字节</span><span><i style="background:#00a3a3"></i>腾讯</span></div>
+    </div>
+
+    <h3>6.6 采购结论：各档推荐与理由</h3>
+    <div class="table-wrap">
+      <table class="total-table">
+        <thead>
+          <tr><th>档位</th><th>推荐方案</th><th>备选</th><th>理由</th><th class="num">年预算</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="model">T1 部门试点</td>
+            <td><span class="tag tag-tx">腾讯</span> Hy4 flash</td>
+            <td><span class="tag tag-ali">阿里</span> qwen3.8-flash（多模态）；<span class="tag tag-vol">字节</span> 2.0-lite（生态）</td>
+            <td>年费最低（2,433 元）；1M 内不阶梯；100 万免费 Token、有效期 1 年，试错成本最低。</td>
+            <td class="num">2,800–4,200</td>
+          </tr>
+          <tr>
+            <td class="model">T2 规模生产</td>
+            <td><span class="tag tag-ali">阿里</span> qwen3.7-plus</td>
+            <td><span class="tag tag-vol">字节</span> 2.2-turbo（1M/缓存/音频）；<span class="tag tag-tx">腾讯</span> Hy4（旗舰/合规）</td>
+            <td>年费最低（刊例 40,440、优惠 33,960）；2 / 8 的主力价；8 折窗口仍在。若需要 1M 长文本或音频输入，转 2.2-turbo。</td>
+            <td class="num">39,000–114,000</td>
+          </tr>
+          <tr>
+            <td class="model">T3 集团级</td>
+            <td><span class="tag tag-tx">腾讯</span> Hy4</td>
+            <td><span class="tag tag-vol">字节</span> 2.1-pro（均衡）；<span class="tag tag-ali">阿里</span> qwen4-max（全模态/云集成）</td>
+            <td>年费最低（刊例 430,920、5 折 275,310）；1M 不阶梯；5 折窗口内性价比最高。5 折结束后仍低于另外两家，但优势收窄。</td>
+            <td class="num">317,000–840,000</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>6.7 采购谈判清单：钱从哪里省</h3>
+    <div class="lever">
+      <div class="item">
+        <div class="t">1. 年框 / 节省计划</div>
+        <div class="d">阿里文本 A 类最高约 6.8 折（高承诺、长周期、全预付）；腾讯节省计划最高 8.2 折；火山可谈 TPM 保障包与模型单元。用“年框”换折扣，但不要把限时价写进多年合同。</div>
+      </div>
+      <div class="item">
+        <div class="t">2. 缓存命中率</div>
+        <div class="d">缓存命中率每提高 10 个百分点，T3 阿里总费用约降 4.8%（约 2,900 元/月）。把系统提示、知识库、代码仓库等稳定前缀放在请求前部，是最确定的降本手段。</div>
+      </div>
+      <div class="item">
+        <div class="t">3. 批量占比</div>
+        <div class="d">批量占比从 35% 提到 45%，T3 阿里总费用约降 3%–4%。报表、归档、内容审核等可延迟任务应尽量走 Batch/低优，价格通常为在线 5 折。</div>
+      </div>
+      <div class="item">
+        <div class="t">4. 模型降档</div>
+        <div class="d">把“必须旗舰”的任务识别出来，其余分流到主力/轻量模型，通常可省 25%–35%。T3 的 qwen4-max 与 qwen3.7-plus 之间、Hy4 与 Hy4 flash 之间都有明显价差。</div>
+      </div>
+      <div class="item">
+        <div class="t">5. 输出控制</div>
+        <div class="d">输出通常占总费用 55%–70%，且输出单价是输入的 3–10 倍。限制 max_tokens、压缩思维链、减少不必要的长回答，比单纯换模型更有效。</div>
+      </div>
+      <div class="item">
+        <div class="t">6. 保留第二供应商</div>
+        <div class="d">T3 不建议独家：腾讯 Hy4 的 5 折 12/31 结束，阿里 qwen4-max 与字节 2.1-pro 可作为能力与价格备份。双供应商也能在续约时形成议价筹码。</div>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <strong>给采购老板的一句话：</strong>Token 单价只决定“理论成本”，真正决定年度账单的是<strong>缓存命中率、批量占比、输出长度和模型档位</strong>。先把这四项写进技术验收指标，再谈年框折扣；否则单价再低，账单也可能翻倍。
+    </div>
+  </section>
+
+  <!-- 优劣势 -->
+  <section id="compare">
+    <div class="sec-head"><span class="sec-num">07</span><h2>中国三家：成本、能力与生态</h2></div>
+    <p class="sec-desc">价格只是选型的一个维度。下表为中国三家的同档价格、上下文、缓存/批量、配额与生态；把 Azure 与 AWS 并入后的五家优劣势，见第 10.5 节。</p>
+
+    <div class="table-wrap">
+      <table class="adv-table">
+        <thead>
+          <tr><th style="width:130px">维度</th><th>阿里云百炼 / 通义千问</th><th>火山引擎方舟 / 豆包</th><th>腾讯云 TokenHub / 混元</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>旗舰价格</td>
+            <td>qwen4-max 10 / 30，三家中最高；但 1M 不阶梯、全模态。</td>
+            <td>2.1-pro 6 / 30，输入与腾讯持平、输出更高；256K 上限。</td>
+            <td>Hy4 6 / 18，刊例价最低；5 折后 3 / 9，限时优势明显。</td>
+          </tr>
+          <tr>
+            <td>主力价格</td>
+            <td>qwen3.7-plus 2 / 8，混合负载成本最低；&gt;256K 跳档。</td>
+            <td>2.2-turbo 3 / 15，1M 不阶梯；缓存 0.15 最低。</td>
+            <td>Hy4 6 / 18（折后 3 / 9）；Hy3 1 / 4 但为上一代。</td>
+          </tr>
+          <tr>
+            <td>轻量价格</td>
+            <td>qwen-flash 0.15 / 1.5 最低；qwen3.8-flash 0.8 / 2.7 更均衡。</td>
+            <td>2.0-mini 0.2 / 2.0；2.0-lite 0.6 / 3.6。</td>
+            <td>Hy4 flash 0.5 / 2，且 1M 不阶梯。</td>
+          </tr>
+          <tr>
+            <td>上下文</td>
+            <td>主力全面 1M，但 Plus/Flash 有 256K 阶梯。</td>
+            <td>2.2-turbo 1,024K 不阶梯；2.1-pro 仅 256K。</td>
+            <td>Hy4 / Hy4 flash 均 1,024K 不阶梯。</td>
+          </tr>
+          <tr>
+            <td>缓存 / 批量</td>
+            <td>批量 5 折；显式缓存命中通常 10%、创建 125%；隐式通常 20%。</td>
+            <td>批量与低优均 5 折；缓存 5%–20%；另收存储费。</td>
+            <td>批量 5 折；缓存 4%–5%；未见写入/存储费。</td>
+          </tr>
+          <tr>
+            <td>配额</td>
+            <td>动态 TPM 500 万起，随月消费升至 1,000/2,000 万。</td>
+            <td>2.2-turbo 30,000 RPM / 500 万 TPM；可买 TPM 保障包。</td>
+            <td>默认 600 RPM / 1,000 万 TPM，三家中默认 TPM 最高。</td>
+          </tr>
+          <tr>
+            <td>免费额度</td>
+            <td>100 万/模型，90 天，仅北京。</td>
+            <td>50 万/模型，支持安心体验模式。</td>
+            <td>100 万/模型，1 年，时间最宽松。</td>
+          </tr>
+          <tr>
+            <td>模型广度</td>
+            <td>最广：Qwen 全系 + DeepSeek / Kimi / GLM / MiniMax / 图像 / 视频 / 3D / 语音。</td>
+            <td>豆包全系 + DeepSeek / GLM / Kimi；视频 Seedance、图片 Seedream 强势。</td>
+            <td>混元 + DeepSeek / GLM / Kimi / MiniMax / Step；模型库相对精简。</td>
+          </tr>
+          <tr>
+            <td>生态与合规</td>
+            <td>阿里云体系、百炼模型广场、多地域部署；适合已有阿里云架构。</td>
+            <td>火山引擎、Coze / 豆包生态、内容生成链路；安全审计与用量上限完善。</td>
+            <td>腾讯云、微信 / 企微 / 游戏 / 办公生态；TokenHub 提供机密推理与专属算力。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pros-grid">
+      <div class="vendor-card">
+        <div class="vendor-head ali">阿里百炼 <small>选择最多</small></div>
+        <div class="vendor-body">
+          <h4>优势</h4>
+          <ul>
+            <li>模型矩阵最全，Qwen4-Max 旗舰 + 第三方模型一站可用。</li>
+            <li>qwen3.7-plus 2 / 8 是主力档综合成本最低的选项之一。</li>
+            <li>1M 上下文覆盖广，图像/视频/音频/3D 能力完整。</li>
+            <li>节省计划覆盖广，文本 A 类最高约 6.8 折、B 类 5.3 折。</li>
+            <li>多地域（北京/新加坡/美国/欧洲/日本/香港）便于出海。</li>
+          </ul>
+          <h4 class="con">短板</h4>
+          <ul>
+            <li>旗舰 qwen4-max 10 / 30，绝对价格最高。</li>
+            <li>Plus / Flash 的 256K 阶梯对长文本不友好。</li>
+            <li>免费额度仅 90 天且限北京；缓存规则分显式/隐式，较复杂。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="vendor-card">
+        <div class="vendor-head vol">火山方舟 <small>成本激进</small></div>
+        <div class="vendor-body">
+          <h4>优势</h4>
+          <ul>
+            <li>2.2-turbo 3 / 15 且 1,024K 不阶梯，长文本与 Agent 成本优势大。</li>
+            <li>缓存命中 0.15（5%），批量/低优均 5 折，适合离线与可延迟任务。</li>
+            <li>30,000 RPM / 500 万 TPM，默认并发较高。</li>
+            <li>音频输入 45 元/百万 Token，多模态输入链路完整。</li>
+            <li>视频 Seedance、图片 Seedream 在内容生成上领先。</li>
+          </ul>
+          <h4 class="con">短板</h4>
+          <ul>
+            <li>缓存存储费 0.017/百万/小时，长期缓存成本会累积。</li>
+            <li>2.1-pro 6 / 30 且仅 256K，旗舰档选择不如另外两家宽。</li>
+            <li>免费额度 50 万，低于阿里/腾讯；模型版本迭代快，需持续跟踪。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="vendor-card">
+        <div class="vendor-head tx">腾讯 TokenHub <small>企业友好</small></div>
+        <div class="vendor-body">
+          <h4>优势</h4>
+          <ul>
+            <li>Hy4 6 / 18，刊例价最低；12/31 前 5 折后 3 / 9，旗舰性价比最高。</li>
+            <li>Hy4 / Hy4 flash 均 1,024K 不阶梯，长文本价格确定性最好。</li>
+            <li>默认 600 RPM / 1,000 万 TPM，高并发开箱即用。</li>
+            <li>免费额度 100 万/模型、有效期 1 年，试错成本低。</li>
+            <li>TokenHub 聚合多厂商，提供机密推理与专属算力，适合合规场景。</li>
+          </ul>
+          <h4 class="con">短板</h4>
+          <ul>
+            <li>5 折为限时活动，2026-12-31 后恢复 6 / 18。</li>
+            <li>自有模型梯队较薄：Hy4 之下直接是 Hy4 flash / 上一代 Hy3。</li>
+            <li>Hy4 flash 未列入批量推理价格；模型库广度不及阿里。</li>
+            <li>旧混元平台迁移至 TokenHub，历史接入需要改造成本。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 选型建议 -->
+  <section id="choice">
+    <div class="sec-head"><span class="sec-num">08</span><h2>中国三家：按场景给结论</h2></div>
+    <p class="sec-desc">以下建议以“当前公开价 + 当前模型能力”为前提，先覆盖中国三家；含 Azure/AWS 的五家场景选型见第 10.6 节。若业务对准确率、工具调用、多模态有硬性要求，应先做小样本评测，再按评测结果套价格。</p>
+
+    <div class="table-wrap">
+      <table class="rec-table">
+        <thead>
+          <tr><th style="width:150px">场景</th><th>首选</th><th>备选</th><th>理由与成本提示</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>高频短文本<br><span class="tier">客服、分类、抽取、审核</span></td>
+            <td><span class="tag tag-ali">阿里</span> qwen-flash / qwen3.8-flash</td>
+            <td><span class="tag tag-tx">腾讯</span> Hy4 flash；<span class="tag tag-vol">字节</span> 2.0-mini</td>
+            <td>qwen-flash 0.15 / 1.5 是绝对低价；若需要更好的多模态与 1M 上下文，选 qwen3.8-flash 0.8 / 2.7。Hy4 flash 0.5 / 2 在长输入短输出任务上更稳。</td>
+          </tr>
+          <tr>
+            <td>长文档 / RAG<br><span class="tier">合同、报告、代码库</span></td>
+            <td><span class="tag tag-vol">字节</span> Doubao-Seed-2.2-turbo</td>
+            <td><span class="tag tag-tx">腾讯</span> Hy4 / Hy4 flash；<span class="tag tag-ali">阿里</span> qwen3.7-plus（≤256K）/ qwen3.8-flash（成本优先）</td>
+            <td>2.2-turbo 3 / 15 在 1,024K 内不阶梯，500K 场景约 450 元/月；Hy4 5 折后约 390 元/月且能力更强。若成本优先，qwen3.8-flash 约 240 元/月、Hy4 flash 约 70 元/月。阿里 Plus 在 ≤256K 时 2 / 8 最便宜，超过 256K 跳 6 / 24（500K 约 840 元/月）。</td>
+          </tr>
+          <tr>
+            <td>多模态理解<br><span class="tier">图、视频、音频、屏幕</span></td>
+            <td><span class="tag tag-ali">阿里</span> qwen4-max / qwen3.8-flash</td>
+            <td><span class="tag tag-vol">字节</span> 2.2-turbo（支持音频 45）；<span class="tag tag-tx">腾讯</span> Hy4（视觉）</td>
+            <td>阿里旗舰原生支持文本/图像/视频输入，Flash 也带多模态且 0.8 / 2.7；字节 2.2-turbo 支持音频输入，适合语音+文本混合；腾讯 Hy4 首次引入视觉理解。</td>
+          </tr>
+          <tr>
+            <td>多模态生成<br><span class="tier">图片、视频、3D</span></td>
+            <td><span class="tag tag-vol">字节</span> Seedance / Seedream</td>
+            <td><span class="tag tag-ali">阿里</span> Wan / Qwen-Image；<span class="tag tag-tx">腾讯</span> Hy-Image</td>
+            <td>生成类按张/按视频 Token 计价，不适用本文文本 Token 单价；字节在视频生成上产品化最成熟，阿里模型种类最全。</td>
+          </tr>
+          <tr>
+            <td>Agent / 编程<br><span class="tier">工具调用、多步执行</span></td>
+            <td><span class="tag tag-tx">腾讯</span> Hy4（限时 3 / 9）</td>
+            <td><span class="tag tag-ali">阿里</span> qwen3.7-plus；<span class="tag tag-vol">字节</span> 2.2-turbo</td>
+            <td>Hy4 输出/输入比 3 倍、1M 不阶梯，5 折期成本最低；qwen3.7-plus 支持 GUI 操作与工具调用，2 / 8 适合高频 Agent；2.2-turbo 的 256K 输出适合长任务。</td>
+          </tr>
+          <tr>
+            <td>企业合规<br><span class="tier">数据隔离、专属算力</span></td>
+            <td><span class="tag tag-tx">腾讯</span> TokenHub 机密推理 / 模型单元</td>
+            <td><span class="tag tag-ali">阿里</span> 百炼多地域 + 节省计划；<span class="tag tag-vol">字节</span> 模型单元 + 安全审计</td>
+            <td>腾讯提供机密推理与专属算力，适合金融/政务；阿里多地域与节省计划适合已有阿里云合规体系；字节模型单元适合需要专属吞吐的推理服务。</td>
+          </tr>
+          <tr>
+            <td>离线大批量<br><span class="tier">可延迟、海量处理</span></td>
+            <td><span class="tag tag-vol">字节</span> 批量推理 / 低优 + 2.0-mini</td>
+            <td><span class="tag tag-ali">阿里</span> Batch 5 折 + qwen-flash；<span class="tag tag-tx">腾讯</span> 批量 Hy3</td>
+            <td>三家批量均 5 折；字节 2.0-mini 批量 0.1 / 1.0 最低，且低优推理同价；阿里 qwen-flash 批量 0.075 / 0.75，适合短文本清洗。</td>
+          </tr>
+          <tr>
+            <td>高并发在线<br><span class="tier">C 端产品、突发流量</span></td>
+            <td><span class="tag tag-tx">腾讯</span> TokenHub（1,000 万 TPM）</td>
+            <td><span class="tag tag-ali">阿里</span> 百炼动态限流；<span class="tag tag-vol">字节</span> 2.2-turbo 30,000 RPM</td>
+            <td>腾讯默认 600 RPM / 1,000 万 TPM，三家中默认配额最高；阿里按消费升档至 2,000 万 TPM；字节 30,000 RPM 适合请求数密集但单请求较小的场景。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <strong>一句话版本：</strong>要绝对低价，选阿里 qwen-flash / 腾讯 Hy4 flash；要长文本确定性，选字节 2.2-turbo / 腾讯 Hy4；要多模态与模型广度，选阿里百炼；要企业合规与高默认配额，选腾讯 TokenHub；要内容生成，优先看字节 Seedance / Seedream。
+    </div>
+  </section>
+
+  <!-- 注意事项 -->
+  <section id="risk">
+    <div class="sec-head"><span class="sec-num">09</span><h2>数据时效性与计费风险</h2></div>
+    <p class="sec-desc">以下事项会直接影响“表上的价格”能否落到“账单上的金额”，在立项与预算时需单独确认。</p>
+
+    <div class="card">
+      <ol style="margin:0;padding-left:20px;line-height:1.95;font-size:13.5px">
+        <li><strong>限时价有截止日：</strong>腾讯 Hy4 5 折至 2026-12-31 23:59:59；阿里 qwen3.7-plus 页面标注限时 8 折但未写截止日。预算应按刊例价做基准。</li>
+        <li><strong>阶梯按单次请求，不按月累计：</strong>一个 300K 的长请求会让整单进入高档；把长文档拆成多次短请求，可能比一次长请求更贵或更便宜，需按实际 token 分布测算。</li>
+        <li><strong>思维链计入输出：</strong>推理型模型的输出单价通常是在线价的 3–10 倍于输入；开启深度思考后，实际输出 Token 可能是可见回答的数倍。</li>
+        <li><strong>多模态 token 折算差异：</strong>图片、视频、音频按各自规则折算 Token，不同厂商的分辨率上限、单图 Token 上限不同，不能只用文本单价横向比较。</li>
+        <li><strong>缓存不是“免费”：</strong>阿里显式缓存创建收 125%（1 小时 TTL 约 200%）；字节缓存存储 0.017/百万/小时；隐式缓存不保证命中。缓存适合“稳定前缀 + 高频复用”，不适合一次性长文档。</li>
+        <li><strong>免费额度限制：</strong>阿里仅北京、90 天；字节 50 万/模型；腾讯 100 万/模型、1 年。免费额度不覆盖 Batch、调优、部署、插件等费用。</li>
+        <li><strong>地域与币种：</strong>表内为中国内地人民币价；新加坡、美国、欧洲、香港价格普遍更高（如阿里 qwen4-max 美国 10.938 / 32.813）。出海业务需按目标地域重新拉表。</li>
+        <li><strong>产品迁移：</strong>腾讯旧混元平台正逐步迁移至 TokenHub，旧平台不再新增模型；历史接入需评估迁移成本与新价格。</li>
+        <li><strong>价格会变：</strong>大模型 API 价格在 2026 年仍处于快速调整期，建议每月复核官方价格页，并把“单价 × 实际 token 分布”做成内部成本看板。</li>
+        <li><strong>国际厂商的币种与区域差异：</strong>Azure/AWS 以美元计价，本文按 2026-12-22 中间价 6.7060 折算；Data Zone / Regional 端点通常加价约 10%，实际账单还受汇率、跨境支付与税影响。</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 国际厂商与五家对比 -->
+  <section id="global">
+    <div class="sec-head"><span class="sec-num">10</span><h2>国际厂商：Azure OpenAI 与 AWS Bedrock</h2></div>
+    <p class="sec-desc">
+      两家均以美元计价。以下价格按 <strong>2026-12-22 人民币兑美元中间价 1 USD = 6.7060 CNY</strong> 折算；实际结算按账单日汇率与银行牌价，可能另含跨境支付、税与区域加价。区域口径为 Azure Global / AWS Global Cross-Region；若选 Azure Data Zone 或 AWS Regional 端点，通常加价约 10%。
+    </p>
+
+    <h3>10.1 两家代表性模型分档价格（USD 与折合人民币）</h3>
+    <div class="table-wrap">
+      <table class="total-table">
+        <thead>
+          <tr>
+            <th>档位</th><th>厂商</th><th>模型</th><th class="num">输入 USD</th><th class="num">输出 USD</th>
+            <th class="num">输入 RMB</th><th class="num">输出 RMB</th><th class="num">缓存命中 RMB</th><th>批量</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="model">旗舰</td><td><span class="tag tag-az">Azure</span></td>
+            <td class="model">GPT-6.2 Astra（short context, Global）<span class="sub">前沿推理 / computer use</span></td>
+            <td class="num">8.00</td><td class="num">40.00</td><td class="num">53.65</td><td class="num">268.24</td><td class="num">2.68</td><td>未列</td>
+          </tr>
+          <tr>
+            <td class="model">旗舰</td><td><span class="tag tag-aws">AWS</span></td>
+            <td class="model">Claude Opus 5.5<span class="sub">Anthropic 最强 Opus</span></td>
+            <td class="num">4.00</td><td class="num">20.00</td><td class="num">26.82</td><td class="num">134.12</td><td class="num">1.34</td><td>N/A</td>
+          </tr>
+          <tr>
+            <td class="model">主力</td><td><span class="tag tag-az">Azure</span></td>
+            <td class="model">GPT-6.2 Sol（short context, Global）<span class="sub">速度与智能均衡</span></td>
+            <td class="num">2.00</td><td class="num">10.00</td><td class="num">13.41</td><td class="num">67.06</td><td class="num">0.67</td><td>未列</td>
+          </tr>
+          <tr>
+            <td class="model">主力</td><td><span class="tag tag-aws">AWS</span></td>
+            <td class="model">Claude Sonnet 5.5<span class="sub">速度/智能平衡</span></td>
+            <td class="num">2.00</td><td class="num">10.00</td><td class="num">13.41</td><td class="num">67.06</td><td class="num">0.67</td><td>N/A</td>
+          </tr>
+          <tr>
+            <td class="model">轻量</td><td><span class="tag tag-az">Azure</span></td>
+            <td class="model">GPT-6.2 Luna（short context, Global）<span class="sub">低成本高吞吐</span></td>
+            <td class="num">0.10</td><td class="num">0.50</td><td class="num">0.67</td><td class="num">3.35</td><td class="num">0.07</td><td>未列</td>
+          </tr>
+          <tr>
+            <td class="model">轻量</td><td><span class="tag tag-aws">AWS</span></td>
+            <td class="model">Claude Haiku 5.5<span class="sub">分类/抽取/路由</span></td>
+            <td class="num">0.10</td><td class="num">0.50</td><td class="num">0.67</td><td class="num">3.35</td><td class="num">0.07</td><td>N/A</td>
+          </tr>
+          <tr>
+            <td class="model">备选轻量</td><td><span class="tag tag-aws">AWS</span></td>
+            <td class="model">Amazon Nova 2 Lite<span class="sub">AWS 自研多模态轻量</span></td>
+            <td class="num">0.30</td><td class="num">2.50</td><td class="num">2.01</td><td class="num">16.77</td><td class="num">未列</td><td>未列</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footnote">
+      Azure 为 Global 部署、short context 价格；Data Zone 约 +10%；GPT-6.2 表未列 Batch/Flex，按无批量折扣计。AWS 为 Global Cross-Region 价格；Regional 端点约 +10%；Claude 5.5 的 Batch 列为 N/A，按“当前不提供批量折扣”处理；Nova 2 Lite 页面未列缓存/批量价格。RMB 按 6.7060 折算，四舍五入到分。[S23][S25][S27][S28]
+    </p>
+
+    <h3>10.2 计费规则：缓存、批量、预置吞吐、免费额度与配额</h3>
+    <div class="table-wrap">
+      <table class="total-table">
+        <thead>
+          <tr><th style="width:120px">维度</th><th>Azure OpenAI / Microsoft Foundry</th><th>Amazon Bedrock</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="model">计价与区域</td>
+            <td>USD / 百万 Token；Global、Data Zone、Regional 三种部署。Data Zone 约 +10%，用于地理内数据驻留。</td>
+            <td>USD / 百万 Token；Global Cross-Region 与 Regional 端点。Regional 端点约 +10%，用于单区域数据驻留。</td>
+          </tr>
+          <tr>
+            <td class="model">缓存</td>
+            <td>GPT-6.2 缓存读取约为输入价 5%–10%：Astra 0.40（5%）、Sol 0.10（5%）、Luna 0.01（10%）。缓存写入 30 分钟约为输入价 125%、12 小时约 250%。</td>
+            <td>Claude 5.5 缓存读取约为输入价 5%–10%：Opus 0.20（5%）、Sonnet 0.10（5%）、Haiku 0.01（10%）。缓存写入 5 分钟 125%、1 小时 200%。</td>
+          </tr>
+          <tr>
+            <td class="model">批量</td>
+            <td>Batch API 对支持的语言模型按 Global Standard 价格 5 折、24 小时内返回；GPT-6 / 5.6 系列另有 Flex 5 折。但 GPT-6.2 当前价格表未单列 Batch/Flex，本文总价按“无批量折扣”保守计算。</td>
+            <td>部分基础模型批量推理 5 折；但 Claude 5.5 当前 Batch 列为 N/A，Nova 2 Lite 也未列批量价。采购时需逐模型确认。</td>
+          </tr>
+          <tr>
+            <td class="model">预置吞吐</td>
+            <td>PTU：$1/PTU/小时，最低 15 PTU；月度预留 $260/PTU、年度 $2,652/PTU。15 PTU 约 $3,900/月（预留），适合稳定高吞吐。</td>
+            <td>Provisioned Throughput：官方页面标注“联系客户团队”，未公开单价；通常按模型单元与承诺时长计价。</td>
+          </tr>
+          <tr>
+            <td class="model">免费额度</td>
+            <td>新客户 $200  Azure 抵扣金 / 30 天；Azure OpenAI 本身无永久免费 Token 额度。</td>
+            <td>AWS 新客户最高 $200 抵扣金 / 6 个月（注册 $100 + 探索任务最多 $100）；Bedrock 无永久免费 Token 额度。</td>
+          </tr>
+          <tr>
+            <td class="model">配额</td>
+            <td>配额按订阅管理；GPT-6 系列 Global 默认约 1,000 万–1,500 万 TPM（随层级/模型），可申请提升。</td>
+            <td>Claude 默认约 200 万输入 TPM；可在无需 Anthropic 额外审批的情况下申请至 500 万输入 TPM / 50 万输出 TPM；RPM 由 AWS Support 调整。</td>
+          </tr>
+          <tr>
+            <td class="model">数据驻留与合规</td>
+            <td>Global/Data Zone/Regional 可选；Data Zone 将数据处理限制在指定地理；Microsoft 提供企业合规、审计与数据保护能力。</td>
+            <td>Regional 端点固定单区域；Global Cross-Region 可能跨区域路由。AWS 提供 Guardrails、审计与 IAM 控制，数据驻留需选 Regional。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footnote">来源：[S23][S24][S25][S26][S27]；查询时间 2026-12-22 19:10–19:30（北京时间）。免费额度与配额以账户实际页面为准。</p>
+
+    <h3>10.3 五家分档价格总表（人民币 / 百万 Token）</h3>
+    <p class="sec-desc" style="margin-top:-4px">中国三家为人民币原生价；Azure/AWS 为美元价按 6.7060 折算。括号内为当前活动价。</p>
+    <div class="table-wrap">
+      <table class="total-table">
+        <thead>
+          <tr><th>档位</th><th>厂商</th><th>模型</th><th class="num">输入</th><th class="num">输出</th><th class="num">缓存命中</th><th>批量</th><th>上下文 / 备注</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="model" rowspan="5">旗舰</td><td><span class="tag tag-ali">阿里</span></td><td class="model">qwen4-max</td><td class="num">10</td><td class="num">30</td><td class="num">1.0</td><td>5 折</td><td>1M；全模态</td></tr>
+          <tr><td><span class="tag tag-vol">字节</span></td><td class="model">Doubao-Seed-2.1-pro</td><td class="num">6</td><td class="num">30</td><td class="num">1.2</td><td>5 折</td><td>256K；生产级 Agent</td></tr>
+          <tr><td><span class="tag tag-tx">腾讯</span></td><td class="model">Hy4</td><td class="num">6 <span class="promo">(3)</span></td><td class="num">18 <span class="promo">(9)</span></td><td class="num">0.3 <span class="promo">(0.15)</span></td><td>5 折</td><td>1M；5 折至 12/31</td></tr>
+          <tr><td><span class="tag tag-az">Azure</span></td><td class="model">GPT-6.2 Astra</td><td class="num">53.65</td><td class="num">268.24</td><td class="num">2.68</td><td>未列</td><td>Global short；long 16/60 USD</td></tr>
+          <tr><td><span class="tag tag-aws">AWS</span></td><td class="model">Claude Opus 5.5</td><td class="num">26.82</td><td class="num">134.12</td><td class="num">1.34</td><td>N/A</td><td>Global；Regional +10%</td></tr>
+          <tr><td class="model" rowspan="5">主力</td><td><span class="tag tag-ali">阿里</span></td><td class="model">qwen3.7-plus</td><td class="num best">2 <span class="promo">(1.6)</span></td><td class="num best">8 <span class="promo">(6.4)</span></td><td class="num">0.4 / 0.2</td><td>5 折</td><td>1M；&gt;256K 6/24</td></tr>
+          <tr><td><span class="tag tag-vol">字节</span></td><td class="model">Doubao-Seed-2.2-turbo</td><td class="num">3</td><td class="num">15</td><td class="num">0.15</td><td>5 折</td><td>1M；音频输入 45</td></tr>
+          <tr><td><span class="tag tag-tx">腾讯</span></td><td class="model">Hy4</td><td class="num">6 <span class="promo">(3)</span></td><td class="num">18 <span class="promo">(9)</span></td><td class="num">0.3 <span class="promo">(0.15)</span></td><td>5 折</td><td>1M；5 折至 12/31</td></tr>
+          <tr><td><span class="tag tag-az">Azure</span></td><td class="model">GPT-6.2 Sol</td><td class="num">13.41</td><td class="num">67.06</td><td class="num">0.67</td><td>未列</td><td>Global short；long 4/15 USD</td></tr>
+          <tr><td><span class="tag tag-aws">AWS</span></td><td class="model">Claude Sonnet 5.5</td><td class="num">13.41</td><td class="num">67.06</td><td class="num">0.67</td><td>N/A</td><td>Global；Regional +10%</td></tr>
+          <tr><td class="model" rowspan="5">轻量</td><td><span class="tag tag-ali">阿里</span></td><td class="model">qwen3.8-flash</td><td class="num">0.8</td><td class="num">2.7</td><td class="num">0.1</td><td>5 折</td><td>1M；&gt;256K 1.2/12</td></tr>
+          <tr><td><span class="tag tag-vol">字节</span></td><td class="model">Doubao-Seed-2.0-lite</td><td class="num">0.6</td><td class="num">3.6</td><td class="num">0.12</td><td>5 折</td><td>256K；32K 后阶梯</td></tr>
+          <tr><td><span class="tag tag-tx">腾讯</span></td><td class="model">Hy4 flash</td><td class="num best">0.5</td><td class="num best">2</td><td class="num best">0.02</td><td>未单列</td><td>1M；不阶梯</td></tr>
+          <tr><td><span class="tag tag-az">Azure</span></td><td class="model">GPT-6.2 Luna</td><td class="num">0.67</td><td class="num">3.35</td><td class="num">0.07</td><td>未列</td><td>Global short；long 0.2/0.75 USD</td></tr>
+          <tr><td><span class="tag tag-aws">AWS</span></td><td class="model">Claude Haiku 5.5</td><td class="num">0.67</td><td class="num">3.35</td><td class="num">0.07</td><td>N/A</td><td>Global；Regional +10%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footnote">中国三家价格来源同第 2 节；Azure/AWS 来源 [S23][S25][S27][S28]。RMB 折算仅用于横向比较，不代表实际结算价。</p>
+
+    <h3>10.4 五家三档总价（含缓存与批量优化）</h3>
+    <div class="table-wrap">
+      <table class="total-table">
+        <thead>
+          <tr><th>档位</th><th class="num">阿里（月 / 年）</th><th class="num">字节（月 / 年）</th><th class="num">腾讯（月 / 年）</th><th class="num">Azure（月 / 年）</th><th class="num">AWS（月 / 年）</th><th>最低</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="model">T1 部门试点</td>
+            <td class="num">281 / 3,368</td><td class="num">302 / 3,623</td><td class="num best">203 / 2,433</td>
+            <td class="num">314 / 3,763</td><td class="num">314 / 3,763</td><td>腾讯 Hy4 flash</td>
+          </tr>
+          <tr>
+            <td class="model">T2 规模生产</td>
+            <td class="num best">2,830 / 33,960</td><td class="num">5,708 / 68,490</td><td class="num">4,845 / 58,140</td>
+            <td class="num">29,708 / 356,491</td><td class="num">29,708 / 356,491</td><td>阿里 qwen3.7-plus</td>
+          </tr>
+          <tr>
+            <td class="model">T3 集团级</td>
+            <td class="num">60,825 / 729,900</td><td class="num">52,515 / 630,180</td><td class="num best">22,943 / 275,310</td>
+            <td class="num">571,217 / 6,854,605</td><td class="num">285,609 / 3,427,302</td><td>腾讯 Hy4（5 折）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footnote">
+      同一套用量假设：T1/T2/T3 缓存命中率 20%/40%/60%，批量占比 10%/25%/35%，批量不叠加缓存；Azure GPT-6.2 当前未列 Batch/Flex，按无批量折扣计；AWS Claude 5.5 的 Batch 为 N/A，同样按无批量折扣计。Azure/AWS 的美元月费分别为：T1 $46.76 / $46.76，T2 $4,430 / $4,430，T3 $85,180 / $42,590；按 6.7060 折合人民币。若 Azure 后续对 GPT-6.2 开放 Batch 5 折，T3 可降至约 $67,680/月（约 45.4 万元/月）。
+    </p>
+
+    <div class="callout warn">
+      <strong>国际溢价结论：</strong>T1 国际两家与国内轻量档同一量级（约为国内最低的 1.0–1.6 倍）；T2 Azure/AWS 约为国内最低的 <strong>10.5 倍</strong>；T3 约为 <strong>24.9 / 12.4 倍</strong>（按腾讯 5 折价）。即使按腾讯刊例价 35,910 元/月，Azure/AWS 仍约为 15.9 / 8.0 倍。国际厂商的采购理由应是合规、模型能力或全球部署，而不是 Token 单价。
+    </div>
+
+    <h3>10.5 五家优劣势对比</h3>
+    <div class="table-wrap">
+      <table class="total-table">
+        <thead>
+          <tr><th style="width:100px">维度</th><th>阿里百炼</th><th>火山方舟</th><th>腾讯 TokenHub</th><th>Azure OpenAI</th><th>AWS Bedrock</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="model">价格</td><td>旗舰高、主力/轻量强</td><td>中高端与长文本强</td><td>Hy4 限时最低</td><td>T1 有竞争力，T2/T3 最高</td><td>T1 有竞争力，T3 低于 Azure</td></tr>
+          <tr><td class="model">模型能力</td><td>Qwen 全模态 + 第三方最全</td><td>豆包 Agent/办公/音视频</td><td>Hy4 旗舰 + 多厂商聚合</td><td>GPT-6.2 前沿推理/computer use</td><td>Claude 5.5 + Nova 2 + 多厂商</td></tr>
+          <tr><td class="model">上下文</td><td>主流 1M，但 Plus/Flash 阶梯</td><td>2.2-turbo 1M 不阶梯</td><td>Hy4/Hy4 flash 1M 不阶梯</td><td>short/long context 分档</td><td>Claude 长上下文，按模型</td></tr>
+          <tr><td class="model">缓存/批量</td><td>批量 5 折；缓存 5%–20%</td><td>批量/低优 5 折；缓存 5%–20%</td><td>批量 5 折；缓存 4%–5%</td><td>Batch/Flex 视模型；GPT-6.2 未列；缓存读取 5%</td><td>部分模型批量 5 折；Claude 5.5 N/A</td></tr>
+          <tr><td class="model">配额</td><td>动态 TPM 500 万起</td><td>30k RPM / 500 万 TPM</td><td>600 RPM / 1,000 万 TPM</td><td>订阅级，GPT-6 约 1,000 万–1,500 万 TPM</td><td>Claude 默认 200 万输入 TPM</td></tr>
+          <tr><td class="model">生态</td><td>阿里云、百炼、通义</td><td>火山、Coze、抖音/剪映</td><td>腾讯云、微信/企微/游戏</td><td>Microsoft 365、Foundry、Fabric、Purview</td><td>AWS、Bedrock Agents、Knowledge Bases</td></tr>
+          <tr><td class="model">合规/区域</td><td>中国多地域</td><td>中国区域</td><td>中国区域、机密推理</td><td>Global/Data Zone/Regional；全球合规</td><td>Global/Regional；无中国区</td></tr>
+          <tr><td class="model">币种/结算</td><td>CNY</td><td>CNY</td><td>CNY</td><td>USD，跨境支付/汇率</td><td>USD，跨境支付/汇率</td></tr>
+          <tr><td class="model">最适合</td><td>国内多模态 + 云集成</td><td>成本敏感 + 内容生成</td><td>企业合规 + 高并发</td><td>跨国企业 + OpenAI 模型</td><td>Anthropic 模型 + AWS 原生</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pros-grid two">
+      <div class="vendor-card">
+        <div class="vendor-head az">Azure OpenAI <small>企业合规 + OpenAI 前沿</small></div>
+        <div class="vendor-body">
+          <h4>优势</h4>
+          <ul>
+            <li>GPT-6.2 Astra / Sol / Luna 覆盖旗舰、主力、轻量，OpenAI 前沿能力可直接在企业租户内使用。</li>
+            <li>Global / Data Zone / Regional 三种部署，Data Zone 支持地理内数据驻留；Microsoft 合规与审计体系完整。</li>
+            <li>Batch/Flex 5 折（视模型，GPT-6.2 当前未列）、缓存读取 5%–10%、PTU 预留吞吐；GPT-6 Global 默认配额可达 1,000 万–1,500 万 TPM。</li>
+            <li>与 Microsoft Foundry、Azure AI Search、Fabric、Copilot、Purview 集成，适合已用 Microsoft 栈的企业。</li>
+          </ul>
+          <h4 class="con">短板</h4>
+          <ul>
+            <li>旗舰/主力单价约为国内的 2.5–15 倍，T3 总价约为腾讯 5 折的 25 倍（约 685 万元/年）。</li>
+            <li>美元计价，存在汇率、跨境支付与税；PTU 15 起，容量规划复杂。</li>
+            <li>最新模型在 Azure 的上线时间可能晚于 OpenAI 直连；Azure 中国（21Vianet）与全球版模型清单不同。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="vendor-card">
+        <div class="vendor-head aws">AWS Bedrock <small>Claude + 多模型市场</small></div>
+        <div class="vendor-body">
+          <h4>优势</h4>
+          <ul>
+            <li>Claude Opus / Sonnet / Haiku 5.5 + Amazon Nova 2 + 多厂商模型市场，适合“多模型、少锁定”的策略。</li>
+            <li>Bedrock Agents、Knowledge Bases、Guardrails 与 AWS IAM/审计体系集成，适合 AWS 原生应用。</li>
+            <li>缓存读取 5%–10%，部分模型 Batch 5 折，Global Cross-Region 可跨区域路由。</li>
+            <li>旗舰 Opus 5.5 的刊例价低于 Azure Astra，T3 总价约为 Azure 的 50%。</li>
+          </ul>
+          <h4 class="con">短板</h4>
+          <ul>
+            <li>Claude 5.5 当前 Batch 为 N/A，离线批量的 5 折不可用；Nova 2 Lite 也未列缓存/批量价。</li>
+            <li>Provisioned Throughput 需联系销售，价格不透明；Regional 端点 +10%。</li>
+            <li>Claude 默认 200 万输入 TPM，低于 Azure 的千万级；无中国区，跨境数据/合规需单独评估。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <h3>10.6 五家选型建议</h3>
+    <div class="table-wrap">
+      <table class="total-table">
+        <thead>
+          <tr><th style="width:170px">场景</th><th>首选</th><th>备选</th><th>理由</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>国内业务、成本优先</td>
+            <td><span class="tag tag-tx">腾讯</span> Hy4 / Hy4 flash；<span class="tag tag-ali">阿里</span> qwen3.7-plus / qwen3.8-flash</td>
+            <td><span class="tag tag-vol">字节</span> 2.2-turbo / 2.0-lite</td>
+            <td>国内价格约为国际的 1/4–1/25（按场景）；腾讯 Hy4 5 折窗口内 T3 最低，阿里主力档最低。</td>
+          </tr>
+          <tr>
+            <td>跨国企业、OpenAI 模型</td>
+            <td><span class="tag tag-az">Azure</span> GPT-6.2 Astra / Sol</td>
+            <td><span class="tag tag-aws">AWS</span> Claude Opus / Sonnet 5.5</td>
+            <td>已有 Microsoft 365 / Azure / Entra / Purview 的企业，Azure 的合规、身份与数据驻留最顺；代价是 3–15 倍单价、10–25 倍总价。</td>
+          </tr>
+          <tr>
+            <td>Anthropic Claude / AWS 原生</td>
+            <td><span class="tag tag-aws">AWS</span> Claude Opus / Sonnet / Haiku 5.5</td>
+            <td><span class="tag tag-az">Azure</span> GPT-6.2 系列</td>
+            <td>Claude 5.5 在 Bedrock 上按 AWS 账单结算，适合已用 AWS 的团队；但 Batch 暂不可用，离线场景成本更高。</td>
+          </tr>
+          <tr>
+            <td>全球多模型、避免锁定</td>
+            <td><span class="tag tag-az">Azure</span> + <span class="tag tag-aws">AWS</span> 双云</td>
+            <td>国内三家作为中国区主供应商</td>
+            <td>两家国际云都支持多模型；双云可做能力与价格备份，但会增加采购、合规与运维复杂度。</td>
+          </tr>
+          <tr>
+            <td>中国数据合规 / 等保</td>
+            <td><span class="tag tag-ali">阿里</span> / <span class="tag tag-vol">字节</span> / <span class="tag tag-tx">腾讯</span></td>
+            <td>Azure 中国 / AWS 中国（需确认模型上线）</td>
+            <td>境内数据处理优先国内三家；国际云中国区为独立环境，模型清单与全球版不同，且需评估数据出境。</td>
+          </tr>
+          <tr>
+            <td>高并发在线</td>
+            <td><span class="tag tag-tx">腾讯</span> 1,000 万 TPM；<span class="tag tag-az">Azure</span> GPT-6 1,000 万–1,500 万 TPM</td>
+            <td><span class="tag tag-ali">阿里</span> 动态 TPM；<span class="tag tag-vol">字节</span> 30k RPM</td>
+            <td>默认配额最高的是腾讯与 Azure；AWS Claude 默认 200 万 TPM，需要提前提配。</td>
+          </tr>
+          <tr>
+            <td>多模态理解</td>
+            <td><span class="tag tag-ali">阿里</span> qwen4-max / qwen3.8-flash</td>
+            <td><span class="tag tag-vol">字节</span> 2.2-turbo；<span class="tag tag-az">Azure</span> GPT-6.2 Astra</td>
+            <td>阿里多模态矩阵最全；字节支持音频输入；Azure Astra 具备前沿视觉/computer use，但单价高。</td>
+          </tr>
+          <tr>
+            <td>内容生成</td>
+            <td><span class="tag tag-vol">字节</span> Seedance / Seedream</td>
+            <td><span class="tag tag-ali">阿里</span> Wan / Qwen-Image；<span class="tag tag-aws">AWS</span> Nova 2</td>
+            <td>生成类按张/按视频计价，不适用本文文本 Token 单价；字节产品化最成熟，阿里模型最全。</td>
+          </tr>
+          <tr>
+            <td>预置吞吐 / 稳定容量</td>
+            <td><span class="tag tag-az">Azure</span> PTU</td>
+            <td><span class="tag tag-aws">AWS</span> Provisioned Throughput；<span class="tag tag-vol">字节</span> 模型单元</td>
+            <td>Azure PTU 公开单价（$1/PTU/小时，15 起）；AWS PT 需联系销售；字节模型单元包月。</td>
+          </tr>
+          <tr>
+            <td>预算敏感 T3</td>
+            <td><span class="tag tag-tx">腾讯</span> Hy4（5 折）</td>
+            <td><span class="tag tag-vol">字节</span> 2.1-pro；<span class="tag tag-ali">阿里</span> qwen4-max</td>
+            <td>腾讯 22,943 元/月最低；5 折结束后 35,910 元/月仍低于字节/阿里；国际两家为 28.6 万–57.1 万元/月。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>10.7 区域、汇率与跨境合规差异</h3>
+    <div class="table-wrap">
+      <table class="total-table">
+        <thead>
+          <tr><th style="width:130px">项目</th><th>Azure OpenAI</th><th>AWS Bedrock</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="model">计价币种</td><td>USD / 百万 Token；账单以美元结算。</td><td>USD / 百万 Token；账单以美元结算。</td></tr>
+          <tr><td class="model">区域与加价</td><td>Global 基准；Data Zone 约 +10%；Regional 视区域。</td><td>Global Cross-Region 基准；Regional 端点约 +10%。</td></tr>
+          <tr><td class="model">汇率</td><td>本文按 6.7060 折算；实际按账单日汇率/银行牌价，人民币贬值 5% 则人民币成本约 +5%。</td><td>同左。</td></tr>
+          <tr><td class="model">免费额度</td><td>$200 / 30 天；无永久免费 Token。</td><td>最高 $200 / 6 个月；无永久免费 Token。</td></tr>
+          <tr><td class="model">默认配额</td><td>订阅级；GPT-6 Global 约 1,000 万–1,500 万 TPM。</td><td>Claude 默认约 200 万输入 TPM，可申请至 500 万 / 50 万输出 TPM。</td></tr>
+          <tr><td class="model">数据驻留</td><td>Data Zone 限定地理；Regional 限定区域；Global 可能跨区域路由。</td><td>Regional 固定单区域；Global 可能跨区域路由。</td></tr>
+          <tr><td class="model">中国区可用性</td><td>Azure 全球版与 Azure 中国（21Vianet）为独立环境，模型清单不同；需确认目标模型是否在中国区上线。</td><td>AWS 中国区由 Sinnet/NWCD 运营，与全球区独立；Bedrock 主要在海外的 AWS 区域提供，中国区上线情况以 AWS 中国官网为准。</td></tr>
+          <tr><td class="model">跨境合规</td><td>涉及数据出境时需做安全评估/个人信息出境评估；金融、政务等需额外行业审批。</td><td>同左；还需评估全球跨区域路由是否触发数据出境。</td></tr>
+          <tr><td class="model">网络与延迟</td><td>国内直连海外区域延迟较高，建议专线/加速；Global 路由可能增加不确定性。</td><td>同左；Regional 端点延迟更可控，但 +10% 价格。</td></tr>
+          <tr><td class="model">付款与税</td><td>美元付款、汇率损益、代扣税/增值税需财务确认。</td><td>同左；AWS 账单与抵扣金规则以账户协议为准。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout warn">
+      <strong>跨境采购三问：</strong>① 数据在哪里处理、是否出境？② 目标模型是否在中国区可用，还是必须调用海外端点？③ 业务能否接受美元结算、汇率波动与跨境延迟？三问中任一为“否”，应优先国内三家；三问都为“是”，再比较 Azure 与 AWS 的模型能力和合规。
+    </div>
+  </section>
+
+  <!-- 来源 -->
+  <section id="sources">
+    <div class="sec-head"><span class="sec-num">11</span><h2>数据来源与查询时间</h2></div>
+    <p class="sec-desc">
+      所有价格均于 <strong>2026-12-22 18:40–19:30（北京时间）</strong> 从以下官方页面读取。页面“更新时间”为官方标注；未标注更新时间的页面以实际访问内容为准。活动价、区域价与最终账单以各平台控制台为准。
+    </p>
+
+    <div class="table-wrap">
+      <table class="source-table">
+        <thead>
+          <tr><th style="width:44px">编号</th><th style="width:230px">来源</th><th>链接</th><th style="width:120px">页面更新时间</th><th style="width:120px">查询时间</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>S1</td><td>阿里云百炼 · 模型调用价格</td><td class="url"><a href="https://help.aliyun.com/zh/model-studio/model-pricing" target="_blank" rel="noopener">help.aliyun.com/zh/model-studio/model-pricing</a></td><td>2026-12-22 16:50</td><td>2026-12-22 18:42</td></tr>
+          <tr><td>S2</td><td>阿里云百炼 · qwen4-max 模型页</td><td class="url"><a href="https://help.aliyun.com/zh/model-studio/qwen4-max" target="_blank" rel="noopener">help.aliyun.com/zh/model-studio/qwen4-max</a></td><td>2026-12-07 19:59</td><td>2026-12-22 18:50</td></tr>
+          <tr><td>S3</td><td>阿里云百炼 · qwen3.7-plus 模型页</td><td class="url"><a href="https://help.aliyun.com/zh/model-studio/qwen3-7-plus" target="_blank" rel="noopener">help.aliyun.com/zh/model-studio/qwen3-7-plus</a></td><td>2026-12-08 20:45</td><td>2026-12-22 18:55</td></tr>
+          <tr><td>S4</td><td>阿里云百炼 · qwen3.8-flash 模型页</td><td class="url"><a href="https://help.aliyun.com/zh/model-studio/qwen3-8-flash" target="_blank" rel="noopener">help.aliyun.com/zh/model-studio/qwen3-8-flash</a></td><td>2026-12-08 20:45</td><td>2026-12-22 18:47</td></tr>
+          <tr><td>S5</td><td>阿里云百炼 · qwen-flash 模型页</td><td class="url"><a href="https://help.aliyun.com/zh/model-studio/qwen-flash" target="_blank" rel="noopener">help.aliyun.com/zh/model-studio/qwen-flash</a></td><td>2026-12-03 22:32</td><td>2026-12-22 18:48</td></tr>
+          <tr><td>S6</td><td>阿里云百炼 · 新人免费额度</td><td class="url"><a href="https://help.aliyun.com/zh/model-studio/new-free-quota" target="_blank" rel="noopener">help.aliyun.com/zh/model-studio/new-free-quota</a></td><td>2026-12-21 17:19</td><td>2026-12-22 18:52</td></tr>
+          <tr><td>S7</td><td>阿里云百炼 · 限流</td><td class="url"><a href="https://help.aliyun.com/zh/model-studio/rate-limit" target="_blank" rel="noopener">help.aliyun.com/zh/model-studio/rate-limit</a></td><td>2026-12-16 15:57</td><td>2026-12-22 18:53</td></tr>
+          <tr><td>S8</td><td>阿里云百炼 · 节省计划与资源包</td><td class="url"><a href="https://help.aliyun.com/zh/model-studio/savings-plan-and-resource-package" target="_blank" rel="noopener">help.aliyun.com/zh/model-studio/savings-plan-and-resource-package</a></td><td>2026-12-08 17:07</td><td>2026-12-22 18:56</td></tr>
+          <tr><td>S9</td><td>阿里云百炼 · 上下文缓存 / 显式缓存</td><td class="url"><a href="https://help.aliyun.com/zh/model-studio/context-cache" target="_blank" rel="noopener">help.aliyun.com/zh/model-studio/context-cache</a><br><a href="https://help.aliyun.com/zh/model-studio/explicit-cache-qwen4" target="_blank" rel="noopener">help.aliyun.com/zh/model-studio/explicit-cache-qwen4</a></td><td>2026-12-17 16:58</td><td>2026-12-22 18:58</td></tr>
+          <tr><td>S10</td><td>火山方舟 · 模型价格</td><td class="url"><a href="https://docs.volcengine.com/docs/ark/model-pricing" target="_blank" rel="noopener">docs.volcengine.com/docs/ark/model-pricing</a></td><td>未标注</td><td>2026-12-22 18:44</td></tr>
+          <tr><td>S11</td><td>火山方舟 · Doubao/Coze-Seed-2.2-Turbo 模型页</td><td class="url"><a href="https://docs.volcengine.com/docs/ark/coze-seed-2-2-turbo" target="_blank" rel="noopener">docs.volcengine.com/docs/ark/coze-seed-2-2-turbo</a></td><td>未标注</td><td>2026-12-22 19:00</td></tr>
+          <tr><td>S12</td><td>火山方舟 · 开通管理（免费额度 50 万）</td><td class="url"><a href="https://docs.volcengine.com/docs/82379/1159200" target="_blank" rel="noopener">docs.volcengine.com/docs/82379/1159200</a></td><td>2026-09-30 16:22</td><td>2026-12-22 18:51</td></tr>
+          <tr><td>S13</td><td>火山方舟 · 在线推理（TPM 保障包）</td><td class="url"><a href="https://docs.volcengine.com/docs/82379/1510762" target="_blank" rel="noopener">docs.volcengine.com/docs/82379/1510762</a></td><td>未标注</td><td>2026-12-22 19:01</td></tr>
+          <tr><td>S14</td><td>火山方舟 · 模型单元/TPM 保障包参考价（2025-12 版）</td><td class="url"><a href="https://www.volcengine.com/docs/82379/1099320" target="_blank" rel="noopener">volcengine.com/docs/82379/1099320</a></td><td>2025-12-09 15:12</td><td>2026-12-22 19:00</td></tr>
+          <tr><td>S15</td><td>腾讯云 TokenHub · 模型价格</td><td class="url"><a href="https://cloud.tencent.com/document/product/1823/130055" target="_blank" rel="noopener">cloud.tencent.com/document/product/1823/130055</a></td><td>2026-12-21 15:46</td><td>2026-12-22 18:45</td></tr>
+          <tr><td>S16</td><td>腾讯云 TokenHub · 新人免费体验包</td><td class="url"><a href="https://cloud.tencent.com/document/product/1823/130053" target="_blank" rel="noopener">cloud.tencent.com/document/product/1823/130053</a></td><td>2026-12-07 21:44</td><td>2026-12-22 18:54</td></tr>
+          <tr><td>S17</td><td>腾讯云 TokenHub · 节省计划</td><td class="url"><a href="https://cloud.tencent.com/document/product/1823/136473" target="_blank" rel="noopener">cloud.tencent.com/document/product/1823/136473</a></td><td>2026-12-17 10:54</td><td>2026-12-22 18:57</td></tr>
+          <tr><td>S18</td><td>腾讯云 TokenHub · 配额管理</td><td class="url"><a href="https://cloud.tencent.com/document/product/1823/136028" target="_blank" rel="noopener">cloud.tencent.com/document/product/1823/136028</a></td><td>2026-12-07 21:44</td><td>2026-12-22 18:59</td></tr>
+          <tr><td>S19</td><td>腾讯云 TokenHub · 混元调用指南（上下文/输出）</td><td class="url"><a href="https://cloud.tencent.com/document/product/1823/132252" target="_blank" rel="noopener">cloud.tencent.com/document/product/1823/132252</a></td><td>2026-12-18 14:25</td><td>2026-12-22 18:49</td></tr>
+          <tr><td>S20</td><td>腾讯云 · 混元生文计费概述（旧平台）</td><td class="url"><a href="https://cloud.tencent.com/document/product/1729/97731" target="_blank" rel="noopener">cloud.tencent.com/document/product/1729/97731</a></td><td>2026-06-26 10:56</td><td>2026-12-22 18:46</td></tr>
+          <tr><td>S21</td><td>腾讯云 TokenHub 默认配额升至千万级 TPM（媒体）</td><td class="url"><a href="http://tech.cnr.cn/techph/20261221/t20261221_527911532.shtml" target="_blank" rel="noopener">tech.cnr.cn/techph/20261221/t20261221_527911532.shtml</a></td><td>2026-12-21</td><td>2026-12-22 18:59</td></tr>
+          <tr><td>S22</td><td>火山方舟 · 模型列表（2.1-pro 限流）</td><td class="url"><a href="https://console.volcengine.com/ark/region:cn-beijing/docs/model-list" target="_blank" rel="noopener">console.volcengine.com/ark/region:cn-beijing/docs/model-list</a></td><td>未标注</td><td>2026-12-22 19:00</td></tr>
+          <tr><td>S23</td><td>Microsoft Azure · Azure OpenAI Service pricing</td><td class="url"><a href="https://azure.microsoft.com/en-us/pricing/details/cognitive-services/openai-service/" target="_blank" rel="noopener">azure.microsoft.com/en-us/pricing/details/cognitive-services/openai-service/</a></td><td>未标注</td><td>2026-12-22 19:10</td></tr>
+          <tr><td>S24</td><td>Microsoft Learn · Azure OpenAI quotas and limits</td><td class="url"><a href="https://learn.microsoft.com/azure/foundry/openai/quotas-limits" target="_blank" rel="noopener">learn.microsoft.com/azure/foundry/openai/quotas-limits</a></td><td>未标注</td><td>2026-12-22 19:25</td></tr>
+          <tr><td>S25</td><td>AWS · Amazon Bedrock pricing</td><td class="url"><a href="https://aws.amazon.com/bedrock/pricing/" target="_blank" rel="noopener">aws.amazon.com/bedrock/pricing/</a></td><td>未标注</td><td>2026-12-22 19:15</td></tr>
+          <tr><td>S26</td><td>AWS · Free Tier（新客户 $200 抵扣金）</td><td class="url"><a href="https://aws.amazon.com/free/" target="_blank" rel="noopener">aws.amazon.com/free/</a></td><td>未标注</td><td>2026-12-22 19:20</td></tr>
+          <tr><td>S27</td><td>Claude Platform Docs · Claude in Amazon Bedrock（区域加价/配额）</td><td class="url"><a href="https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock" target="_blank" rel="noopener">platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock</a></td><td>未标注</td><td>2026-12-22 19:22</td></tr>
+          <tr><td>S28</td><td>中国货币网 · 人民币汇率中间价（2026-12-22）</td><td class="url"><a href="https://www.chinamoney.com.cn/chinese/bkccpr/index.html" target="_blank" rel="noopener">chinamoney.com.cn/chinese/bkccpr/index.html</a></td><td>2026-12-22 09:15</td><td>2026-12-22 09:20</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout warn" style="margin-top:18px">
+      <strong>使用限制：</strong>本文为公开价格研究，不构成采购承诺。各平台的活动价、区域价、税率、发票与合同折扣可能不同；批量推理与限时折扣是否叠加、缓存存储费的具体计费口径，请以下单页与账单为准。建议在正式采购前，用真实流量做 1–2 周的 PoC 账单校验。
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    阿里 · 字节 · 腾讯 · Azure · AWS 大模型 API Token 计费与总价对比｜数据截止 2026-12-22 19:30（北京时间）｜中国三家：元/百万 Token；国际两家：美元/百万 Token，按 1 USD = 6.7060 CNY 折算｜仅供选型参考，以官方控制台与合同为准。
+  </div>
+</footer>
+
+</body>
+</html>
